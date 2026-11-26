@@ -34,6 +34,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.mobicents.protocols.asn.AsnInputStream;
 import org.mobicents.protocols.asn.AsnOutputStream;
 import org.mobicents.protocols.ss7.sccp.parameter.SccpAddress;
 import org.mobicents.protocols.ss7.tcap.api.TCAPException;
@@ -279,6 +280,111 @@ public class DialogImpl implements Dialog {
                 invoke.setDialog(this);
             }
         }
+    }
+
+    private void checkNotFenced() throws TCAPSendException {
+        if (this.provider.isFenced()) {
+            throw new TCAPSendException("TCAP provider is fenced, dialog " + this.localTransactionId
+                    + " can not send");
+        }
+    }
+
+    /**
+     * Takes a plain image of this dialogue (see {@link DialogSnapshot}). Safe to call from inside {@code send(...)}
+     * (the dialogue lock is reentrant); {@code TCAPProviderImpl.send} calls the replicator's refreshCache from there,
+     * after the state change and after the invoke ids were consumed, so the snapshot taken then already reflects the
+     * message being sent.
+     * <p>
+     * <b>Open invokes are NOT captured.</b> {@code operationsSent[]} (InvokeImpl objects with their timers) is
+     * dropped on purpose, for every invoke class: the classes only differ in what is reported to the user
+     * (Class1 result+error, Class2 error, Class3 result, Class4 nothing), and the only per-invoke state is the
+     * operation timer, which is not restorable. An invoke pending at the loss therefore has no timer after a
+     * restore (it never times out) and a late ReturnResult/ReturnError for it is rejected like for an unknown
+     * invoke id. The invoke ids it consumed stay marked as taken in the restored table until the dialogue ends.
+     * Components queued with sendComponent() but not yet sent are dropped as well.
+     */
+    public DialogSnapshot snapshot() {
+        try {
+            this.dialogLock.lock();
+
+            byte[] ui = null;
+            if (this.lastUI != null) {
+                try {
+                    AsnOutputStream aos = new AsnOutputStream();
+                    this.lastUI.encode(aos);
+                    ui = aos.toByteArray();
+                } catch (Exception e) {
+                    throw new IllegalStateException("Can not encode UserInformation of dialog "
+                            + this.localTransactionId, e);
+                }
+            }
+
+            long[] incoming = new long[this.incomingInvokeList.size()];
+            int i = 0;
+            for (Long l : this.incomingInvokeList) {
+                incoming[i++] = l;
+            }
+
+            return new DialogSnapshot(this.localTransactionId, this.remoteTransactionId,
+                    SccpAddressCodec.encode(this.localAddress), SccpAddressCodec.encode(this.remoteAddress),
+                    this.lastACN == null ? null : this.lastACN.getOid(), ui, this.state, this.structured,
+                    this.networkId, this.seqControl, this.invokeIDTable, this.freeCount, this.lastInvokeIdIndex,
+                    incoming, this.startDialogTime);
+        } finally {
+            this.dialogLock.unlock();
+        }
+    }
+
+    /**
+     * Applies the non-constructor part of a snapshot. Only for {@code TCAPProviderImpl.restoreDialog}, on a dialogue
+     * that has not been published yet. Sets fields directly: {@link #setState} would have side effects.
+     */
+    void applySnapshot(DialogSnapshot s) throws Exception {
+        try {
+            this.dialogLock.lock();
+            this.remoteTransactionId = s.getRemoteTransactionId();
+            this.remoteTransactionIdObject = null;
+            this.state = s.getState();
+            this.networkId = s.getNetworkId();
+            this.startDialogTime = s.getStartDialogTime();
+
+            long[] oid = s.getLastAcnOid();
+            this.lastACN = oid == null ? null : TcapFactory.createApplicationContextName(oid);
+            byte[] ui = s.getLastUI();
+            if (ui == null) {
+                this.lastUI = null;
+            } else {
+                AsnInputStream ais = new AsnInputStream(ui);
+                ais.readTag();
+                this.lastUI = TcapFactory.createUserInformation(ais);
+            }
+
+            boolean[] table = s.getInvokeIDTable();
+            if (table != null && table.length == this.invokeIDTable.length) {
+                System.arraycopy(table, 0, this.invokeIDTable, 0, table.length);
+            }
+            this.freeCount = s.getFreeCount();
+            this.lastInvokeIdIndex = s.getLastInvokeIdIndex();
+
+            this.incomingInvokeList.clear();
+            long[] incoming = s.getIncomingInvokeList();
+            if (incoming != null) {
+                for (long l : incoming) {
+                    this.incomingInvokeList.add(l);
+                }
+            }
+        } finally {
+            this.dialogLock.unlock();
+        }
+    }
+
+    /**
+     * Throws away a restored dialogue that lost the adoption race: only cancels its idle timer. It must NOT go
+     * through {@link #release()}/{@code setState(Expunged)}: the provider removes dialogues by id and would remove
+     * the winner, and listeners would be told the dialogue was released.
+     */
+    void discardRestored() {
+        this.stopIdleTimer();
     }
 
     public void release() {
@@ -549,6 +655,8 @@ public class DialogImpl implements Dialog {
         if (this.previewMode)
             return;
 
+        this.checkNotFenced();
+
         if (this.state != TRPseudoState.Idle) {
             throw new TCAPSendException("Can not send Begin in this state: " + this.state);
         }
@@ -633,6 +741,8 @@ public class DialogImpl implements Dialog {
 
         if (this.previewMode)
             return;
+
+        this.checkNotFenced();
 
         if (!this.isStructured()) {
             throw new TCAPSendException("Unstructured dialogs do not use Continue");
@@ -750,6 +860,8 @@ public class DialogImpl implements Dialog {
 
         if (this.previewMode)
             return;
+
+        this.checkNotFenced();
 
         if (!this.isStructured()) {
             throw new TCAPSendException("Unstructured dialogs do not use End");
@@ -882,6 +994,8 @@ public class DialogImpl implements Dialog {
         if (this.previewMode)
             return;
 
+        this.checkNotFenced();
+
         if (this.isStructured()) {
             throw new TCAPSendException("Structured dialogs do not use Uni");
         }
@@ -938,6 +1052,8 @@ public class DialogImpl implements Dialog {
 
         if (this.previewMode)
             return;
+
+        this.checkNotFenced();
 
         // is abort allowed in "Active" state ?
         if (!isStructured()) {
@@ -1842,6 +1958,10 @@ public class DialogImpl implements Dialog {
         if (this.previewMode)
             return;
 
+        // Automatic send: while fenced the survivor owns this dialogue, so stay silent.
+        if (this.provider.isFenced())
+            return;
+
         TCPAbortIndicationImpl tcAbortIndication = null;
         try {
             this.dialogLock.lock();
@@ -2133,6 +2253,15 @@ public class DialogImpl implements Dialog {
             try {
                 dialogLock.lock();
                 d.idleTimerFuture = null;
+
+                if (provider.isFenced()) {
+                    // The survivor owns this dialogue: neither notify the listener nor release it, just re-arm.
+                    // Skipped if the dialog is already gone.
+                    if (d.state != TRPseudoState.Expunged) {
+                        startIdleTimer();
+                    }
+                    return;
+                }
 
                 d.idleTimerActionTaken = false;
                 d.idleTimerInvoked = true;

@@ -71,6 +71,7 @@ import org.mobicents.protocols.ss7.isup.impl.message.parameter.ISUPParameterFact
 import org.mobicents.protocols.ss7.map.MAPParameterFactoryImpl;
 import org.mobicents.protocols.ss7.map.api.MAPParameterFactory;
 import org.mobicents.protocols.ss7.tcap.DialogImpl;
+import org.mobicents.protocols.ss7.tcap.api.DialogRestoreListener;
 import org.mobicents.protocols.ss7.tcap.api.MessageType;
 import org.mobicents.protocols.ss7.tcap.api.TCAPProvider;
 import org.mobicents.protocols.ss7.tcap.api.TCAPSendException;
@@ -116,7 +117,7 @@ import org.mobicents.protocols.ss7.tcap.asn.comp.ReturnResultProblemType;
  * @author sergey vetyutnev
  *
  */
-public class CAPProviderImpl implements CAPProvider, TCListener {
+public class CAPProviderImpl implements CAPProvider, TCListener, DialogRestoreListener {
 
     protected final transient Logger loger;
 
@@ -217,6 +218,79 @@ public class CAPProviderImpl implements CAPProvider, TCListener {
     public void stop() {
         this.tcapProvider.removeTCListener(this);
 
+    }
+
+    private transient volatile CAPDialogRestorer dialogRestorer;
+
+    /**
+     * Registers the source of {@link CAPDialogSnapshot}s used to rebuild the CAP dialogue of a dialogue that TCAP
+     * adopted from a snapshot. May be null (no restore: such dialogues are handled as unknown ones).
+     */
+    public void setDialogRestorer(CAPDialogRestorer dialogRestorer) {
+        this.dialogRestorer = dialogRestorer;
+    }
+
+    /**
+     * Called by TCAP when it adopted a restored dialogue, on the message-delivery thread and before the message that
+     * triggered the adoption reaches {@code onTCContinue}/{@code onTCEnd}/..., so the CAP dialogue is already in the
+     * map when {@code processContinue} runs. Rebuilds the CAP dialogue from the snapshot given by the
+     * {@link CAPDialogRestorer}; if there is none (or it can not be used) nothing is added and the usual
+     * unknown-dialogue handling applies.
+     */
+    @Override
+    public void onDialogRestored(Dialog tcapDialog) {
+        if (this.getTCAPProvider().getPreviewMode()) {
+            return;
+        }
+        Long id = tcapDialog.getLocalDialogId();
+        if (this.dialogs.get(id) != null) {
+            return;
+        }
+        CAPDialogRestorer restorer = this.dialogRestorer;
+        if (restorer == null) {
+            return;
+        }
+
+        CAPDialogSnapshot snapshot;
+        try {
+            snapshot = restorer.getSnapshot(id);
+        } catch (Throwable t) {
+            loger.error("Error getting CAP snapshot for restored dialog " + id, t);
+            return;
+        }
+        if (snapshot == null) {
+            loger.warn("No CAP snapshot for restored TCAP dialog " + id);
+            return;
+        }
+
+        CAPApplicationContext appCntx = snapshot.getApplicationContextOid() == null ? null
+                : CAPApplicationContext.getInstance(snapshot.getApplicationContextOid());
+        if (appCntx == null || snapshot.getState() == null || snapshot.getState() == CAPDialogState.Expunged) {
+            loger.error("Unusable CAP snapshot for dialog " + id + ": " + snapshot);
+            return;
+        }
+
+        CAPServiceBase service = null;
+        if (CAPDialogSnapshot.SERVICE_CIRCUIT_SWITCHED_CALL.equals(snapshot.getService())) {
+            service = this.capServiceCircuitSwitchedCall;
+        }
+        if (service == null) {
+            loger.error("Can not restore CAP dialog " + id + ": unsupported service " + snapshot.getService());
+            return;
+        }
+
+        CAPDialogImpl capDialogImpl = ((CAPServiceBaseImpl) service).createNewDialogIncoming(appCntx, tcapDialog);
+        try {
+            tcapDialog.getDialogLock().lock();
+            // direct state set: no TC-user callbacks are fired for a restore
+            capDialogImpl.state = snapshot.getState();
+            if (snapshot.getDelayedAreaState() != null) {
+                capDialogImpl.delayedAreaState = CAPDialogImpl.DelayedAreaState.valueOf(snapshot.getDelayedAreaState());
+            }
+            this.addDialog(capDialogImpl);
+        } finally {
+            tcapDialog.getDialogLock().unlock();
+        }
     }
 
     protected void addDialog(CAPDialogImpl dialog) {

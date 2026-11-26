@@ -97,6 +97,21 @@ public class TCAPStackImpl implements TCAPStack {
     // TODO: make this configurable
     private long dialogIdRangeStart = 1;
     private long dialogIdRangeEnd = Integer.MAX_VALUE;
+
+    /** Immutable [start, end) pair, published through a volatile so readers never see a half-updated range. */
+    static final class DialogIdRange {
+        final long start;
+        final long end;
+
+        DialogIdRange(long start, long end) {
+            this.start = start;
+            this.end = end;
+        }
+    }
+
+    /** Runtime override set by the SCP; wins over the XML values, is never persisted and survives start()/load(). */
+    private volatile DialogIdRange dialogIdRangeOverride;
+
     private boolean previewMode = false;
     private boolean doNotSendProtocolVersion = false;
     private boolean statisticsEnabled = false;
@@ -327,7 +342,7 @@ public class TCAPStackImpl implements TCAPStack {
         if (!this.started)
             throw new Exception("DialogIdRangeStart parameter can be updated only when TCAP stack is running");
 
-        this.checkDialogIdRangeValues(val, this.getDialogIdRangeEnd());
+        this.checkDialogIdRangeValues(val, this.dialogIdRangeEnd);
         dialogIdRangeStart = val;
 
         this.store();
@@ -337,18 +352,40 @@ public class TCAPStackImpl implements TCAPStack {
         if (!this.started)
             throw new Exception("DialogIdRangeEnd parameter can be updated only when TCAP stack is running");
 
-        this.checkDialogIdRangeValues(this.getDialogIdRangeStart(), val);
+        this.checkDialogIdRangeValues(this.dialogIdRangeStart, val);
         dialogIdRangeEnd = val;
 
         this.store();
     }
 
+    /**
+     * Sets the dialogue-id range [start, end) at runtime. Both bounds are validated together; the pair is swapped in
+     * atomically. Allowed before and after start(); never calls store(), so the configuration file is untouched and
+     * the override takes precedence over the configured values (start()/load() do not clear it).
+     */
+    public void setDialogIdRangeOverride(long start, long end) {
+        this.checkDialogIdRangeValues(start, end);
+        this.dialogIdRangeOverride = new DialogIdRange(start, end);
+    }
+
+    public void clearDialogIdRangeOverride() {
+        this.dialogIdRangeOverride = null;
+    }
+
+    /** Effective range (override if set, else configured) as one consistent snapshot. */
+    DialogIdRange getEffectiveDialogIdRange() {
+        DialogIdRange o = this.dialogIdRangeOverride;
+        return o != null ? o : new DialogIdRange(dialogIdRangeStart, dialogIdRangeEnd);
+    }
+
     public long getDialogIdRangeStart() {
-        return dialogIdRangeStart;
+        DialogIdRange o = this.dialogIdRangeOverride;
+        return o != null ? o.start : dialogIdRangeStart;
     }
 
     public long getDialogIdRangeEnd() {
-        return dialogIdRangeEnd;
+        DialogIdRange o = this.dialogIdRangeOverride;
+        return o != null ? o.end : dialogIdRangeEnd;
     }
 
     public void setPreviewMode(boolean val) throws Exception {

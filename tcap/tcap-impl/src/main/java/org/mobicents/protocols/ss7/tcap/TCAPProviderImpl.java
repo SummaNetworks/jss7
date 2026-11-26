@@ -53,6 +53,7 @@ import org.mobicents.protocols.ss7.sccp.message.SccpNoticeMessage;
 import org.mobicents.protocols.ss7.sccp.parameter.ParameterFactory;
 import org.mobicents.protocols.ss7.sccp.parameter.SccpAddress;
 import org.mobicents.protocols.ss7.tcap.api.ComponentPrimitiveFactory;
+import org.mobicents.protocols.ss7.tcap.api.DialogRestoreListener;
 import org.mobicents.protocols.ss7.tcap.api.DialogPrimitiveFactory;
 import org.mobicents.protocols.ss7.tcap.api.DropListener;
 import org.mobicents.protocols.ss7.tcap.api.TCAPException;
@@ -134,6 +135,23 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
     /**
      * TODO: Colocar en su sitio (modulo api junto a TCAPProvider ?)
      * Replicator interface to be implemented by the holder if it holds others dialogs.
+     * <p>
+     * Thread and blocking rules (all methods are skipped while the provider is fenced, see
+     * {@link TCAPProviderImpl#setFenced(boolean)}):
+     * <ul>
+     * <li>{@link #replicate}: called on the message-delivery thread, only for an inbound Continue/End/Abort/Notice
+     * whose dialogue is unknown locally, and before the topic redirect. It MAY block (e.g. a synchronous cache read)
+     * but must be bounded by a timeout, since it stalls delivery of that thread. Returns null if there is nothing to
+     * restore. A returned dialogue (see {@link TCAPProviderImpl#restoreDialog}) is published with
+     * {@code putIfAbsent}; if another thread won, the returned dialogue is discarded, so the implementation must not
+     * keep references to it or assume it is the live one.</li>
+     * <li>{@link #refreshCache}: called on the sender's thread, inside the dialogue lock, on every Begin and
+     * Continue just before the message leaves, after the state change and invoke-id consumption of that send. MUST
+     * NOT block: take the snapshot ({@code dialog.snapshot()}) and enqueue it. Not called for End, Abort or Uni,
+     * so a released dialogue must be deleted from the cache on the release callback.</li>
+     * <li>{@link #refreshDialog}: called on the message-delivery thread for every inbound message for a dialogue this
+     * instance holds. MUST be cheap and non-blocking.</li>
+     * </ul>
      */
     public interface DialogReplicator {
 
@@ -256,11 +274,152 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
             return false;
     }
 
+
+    private volatile boolean fenced = false;
+
+    /**
+     * Self-fencing switch. While fenced this instance must not touch dialogues that another instance may now own:
+     * <ul>
+     * <li>every inbound message is dropped silently (no TC-ABORT, no replicate/refreshDialog, no dialogue lookup,
+     * Begin included);</li>
+     * <li>no outbound message leaves the provider: user sends from {@code DialogImpl} (Begin, Continue, End, Uni,
+     * UserAbort) fail with a {@code TCAPSendException} before any dialogue state is changed; automatic sends
+     * (provider aborts, abnormal-dialog abort) are skipped; {@link #send} is a no-op as a last line of defence;</li>
+     * <li>the replicator is never called (replicate, refreshDialog, refreshCache);</li>
+     * <li>idle and invoke timers are frozen: they re-arm instead of notifying listeners or releasing the dialogue,
+     * and resume normally after {@code setFenced(false)}.</li>
+     * </ul>
+     */
+    public void setFenced(boolean fenced) {
+        this.fenced = fenced;
+        logger.warn("TCAP provider fenced = " + fenced);
+    }
+
+    /** Immutable holder: any long is a valid System.nanoTime() value, so "no deadline" is a null reference. */
+    private static final class FenceDeadline {
+        final long nanoTime;
+
+        FenceDeadline(long nanoTime) {
+            this.nanoTime = nanoTime;
+        }
+    }
+
+    private volatile FenceDeadline fenceDeadline;
+
+    /**
+     * Lease-based fencing: once {@code System.nanoTime()} reaches {@code nanoTime} the provider behaves exactly as if
+     * {@link #setFenced(boolean) setFenced(true)} had been called. The owner moves the deadline forward on every
+     * successful lease renewal, so a stalled owner thread cannot keep this instance sending.
+     */
+    public void setFenceDeadline(long nanoTime) {
+        this.fenceDeadline = new FenceDeadline(nanoTime);
+    }
+
+    public void clearFenceDeadline() {
+        this.fenceDeadline = null;
+    }
+
+    /** True when the fenced flag is set or the fence deadline has passed. */
+    public boolean isFenced() {
+        if (this.fenced) {
+            return true;
+        }
+        FenceDeadline d = this.fenceDeadline;
+        return d != null && System.nanoTime() - d.nanoTime >= 0;
+    }
+
+    /**
+     * Creates a structured dialogue from a {@link DialogSnapshot}: same local id, remote transaction id, addresses,
+     * state and invoke table; starts the idle timer exactly like the constructor does. The dialogue is NOT
+     * registered in {@code dialogs}: that is done by the adoption path ({@code putIfAbsent}), so that two threads
+     * restoring the same id cannot both publish. Pending invokes are not restored, see {@link DialogImpl#snapshot()}.
+     * Meant to be called by a {@link DialogReplicator#replicate} implementation.
+     *
+     * @throws TCAPException if the snapshot can not be decoded
+     */
+    public DialogImpl restoreDialog(DialogSnapshot snapshot) throws TCAPException {
+        if (snapshot == null) {
+            throw new NullPointerException("snapshot must not be null");
+        }
+        if (this.stack.getPreviewMode()) {
+            throw new TCAPException("Can not restore a Dialog in a PreviewMode");
+        }
+        if (!snapshot.isStructured()) {
+            throw new TCAPException("Only structured dialogs can be restored");
+        }
+        DialogImpl di = null;
+        try {
+            SccpAddress local = SccpAddressCodec.decode(snapshot.getLocalAddress(), this.parameterFactory);
+            SccpAddress remote = SccpAddressCodec.decode(snapshot.getRemoteAddress(), this.parameterFactory);
+            di = new DialogImpl(local, remote, snapshot.getLocalTransactionId(), true, this._EXECUTOR, this,
+                    snapshot.getSeqControl(), false);
+            di.applySnapshot(snapshot);
+            return di;
+        } catch (Exception e) {
+            if (di != null) {
+                di.discardRestored();
+            }
+            throw new TCAPException("Can not restore dialog " + snapshot.getLocalTransactionId() + ": "
+                    + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Local lookup, then replicator, then adoption. Runs on the message-delivery thread.
+     * <p>
+     * A dialogue obtained from {@link DialogReplicator#replicate} is published with {@code putIfAbsent}. If another
+     * thread published one for the same id first, the restored dialogue is discarded (idle timer cancelled, no
+     * release callbacks) and the winner is used. The winning thread notifies {@link DialogRestoreListener}s before
+     * the caller delivers the message, so listener-side state exists by then.
+     *
+     * @return the dialogue to deliver to, or null if none is known (the caller then tries the topic / aborts)
+     */
+    DialogImpl lookupOrAdopt(long id, SccpAddress localAddress, SccpAddress remoteAddress) {
+        DialogImpl di = this.dialogs.get(id);
+        DialogReplicator replicator = this.dialogReplicator;
+        if (replicator == null) {
+            return di;
+        }
+        if (di != null) {
+            replicator.refreshDialog(di);
+            return di;
+        }
+        DialogImpl restored = replicator.replicate(id, localAddress, remoteAddress);
+        if (restored == null) {
+            return null;
+        }
+        DialogImpl winner = this.dialogs.putIfAbsent(id, restored);
+        if (winner != null) {
+            if (winner != restored) {
+                restored.discardRestored();
+            }
+            return winner;
+        }
+        for (TCListener l : this.tcListeners) {
+            if (l instanceof DialogRestoreListener) {
+                try {
+                    ((DialogRestoreListener) l).onDialogRestored(restored);
+                } catch (Throwable t) {
+                    logger.error("Error notifying DialogRestoreListener for dialog " + id, t);
+                }
+            }
+        }
+        return restored;
+    }
+
     private Long getAvailableTxId() throws TCAPException {
-        long range = this.stack.getDialogIdRangeEnd() - this.stack.getDialogIdRangeStart();
-        curDialogId.compareAndSet(Long.MAX_VALUE, 0L);
-        Long result = Math.abs((curDialogId.getAndIncrement() % range) + this.stack.getDialogIdRangeStart());
-        return result;
+        // One snapshot of the pair: an override swap can never give us a start from one range and an end from another.
+        TCAPStackImpl.DialogIdRange r = this.stack.getEffectiveDialogIdRange();
+        long range = r.end - r.start;
+        // Skip ids still in use (a wrap inside the range must not hand a live dialogue's id to a new one).
+        for (long i = 0; i < range; i++) {
+            curDialogId.compareAndSet(Long.MAX_VALUE, 0L);
+            Long result = Math.abs((curDialogId.getAndIncrement() % range) + r.start);
+            if (!this.dialogs.containsKey(result)) {
+                return result;
+            }
+        }
+        throw new TCAPException("No free local TransactionId in range [" + r.start + ", " + r.end + ")");
     }
 
     // get next Seq Control value available
@@ -377,6 +536,9 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
     }
 
     public void send(DialogImpl dialog, byte[] data, boolean returnMessageOnError, boolean replicate) throws IOException {
+        if (this.isFenced()) {
+            return;
+        }
         if(this.dialogReplicator != null && replicate){
             this.dialogReplicator.refreshCache(dialog);
         }
@@ -386,6 +548,8 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
     public void send(byte[] data, boolean returnMessageOnError, SccpAddress destinationAddress, SccpAddress originatingAddress,
                      int seqControl, int networkId) throws IOException {
         if (this.stack.getPreviewMode())
+            return;
+        if (this.isFenced())
             return;
 
         SccpDataMessage msg = messageFactory.createDataMessageClass1(destinationAddress, originatingAddress, data, seqControl,
@@ -610,7 +774,7 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
 
     protected void sendProviderAbort(PAbortCauseType pAbortCause, byte[] remoteTransactionId, SccpAddress remoteAddress,
             SccpAddress localAddress, int seqControl, int networkId) {
-        if (this.stack.getPreviewMode())
+        if (this.stack.getPreviewMode() || this.isFenced())
             return;
 
         TCAbortMessageImpl msg = (TCAbortMessageImpl) TcapFactory.createTCAbortMessage();
@@ -633,7 +797,7 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
 
     protected void sendProviderAbort(DialogServiceProviderType pt, byte[] remoteTransactionId, SccpAddress remoteAddress,
             SccpAddress localAddress, int seqControl, ApplicationContextName acn, int networkId) {
-        if (this.stack.getPreviewMode())
+        if (this.stack.getPreviewMode() || this.isFenced())
             return;
 
         DialogPortion dp = TcapFactory.createDialogPortion();
@@ -692,6 +856,9 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
      */
     @Override
     public void onMessage(long peerId, long dialogId, SccpAddress localAddress, SccpAddress remoteAddress, byte[] data) {
+        if (this.isFenced()) {
+            return;
+        }
         try {
             AsnInputStream ais = new AsnInputStream(data);
             // this should have TC message tag :)
@@ -740,6 +907,11 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
     }
 
     public void onMessage(SccpDataMessage message) {
+        if (this.isFenced()) {
+            if (logger.isDebugEnabled())
+                logger.debug("Fenced: dropping inbound TCAP message");
+            return;
+        }
         try {
             byte[] data = message.getData();
             SccpAddress localAddress = message.getCalledPartyAddress();
@@ -797,15 +969,7 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
                             message.getCallingPartyAddress().getSubsystemNumber(), dId);
                     di = (DialogImpl) this.getPreviewDialog(ky1, ky2, localAddress, remoteAddress, getNextSeqControl());
                 } else {
-                    di = this.dialogs.get(dialogId);
-                    if(di == null && dialogReplicator != null){
-                        di = dialogReplicator.replicate(dialogId, localAddress, remoteAddress);
-                        if(di != null){
-                            this.dialogs.put(dialogId, di);
-                        }
-                    }else if(dialogReplicator != null){
-                        dialogReplicator.refreshDialog(di);
-                    }
+                    di = this.lookupOrAdopt(dialogId, localAddress, remoteAddress);
                     //TOPIC WAY
                     if(di == null && TopicController.getInstance().isStarted()){
                         if(TopicController.getInstance().sendMessage(dialogId, message)){
@@ -925,15 +1089,7 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
                             message.getCalledPartyAddress().getSubsystemNumber(), dialogId);
                     di = (DialogImpl) this.getPreviewDialog(ky, null, localAddress, remoteAddress, getNextSeqControl());
                 } else {
-                    di = this.dialogs.get(dialogId);
-                    if(di == null && dialogReplicator != null){
-                        di = dialogReplicator.replicate(dialogId, localAddress, remoteAddress);
-                        if(di != null){
-                            this.dialogs.put(dialogId, di);
-                        }
-                    }else if(dialogReplicator != null){
-                        dialogReplicator.refreshDialog(di);
-                    }
+                    di = this.lookupOrAdopt(dialogId, localAddress, remoteAddress);
                     //TOPIC WAY
                     if(di == null && TopicController.getInstance().isStarted()){
                         if(TopicController.getInstance().sendMessage(dialogId, message)){
@@ -977,15 +1133,7 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
                             message.getCalledPartyAddress().getSubsystemNumber(), dId);
                     di = (DialogImpl) this.getPreviewDialog(ky, null, localAddress, remoteAddress, getNextSeqControl());
                 } else {
-                    di = this.dialogs.get(dialogId);
-                    if(di == null && dialogReplicator != null){
-                        di = dialogReplicator.replicate(dialogId, localAddress, remoteAddress);
-                        if(di != null){
-                            this.dialogs.put(dialogId, di);
-                        }
-                    }else if(dialogReplicator != null){
-                        dialogReplicator.refreshDialog(di);
-                    }
+                    di = this.lookupOrAdopt(dialogId, localAddress, remoteAddress);
                     //TOPIC WAY
                     if(di == null && TopicController.getInstance().isStarted()){
                         if(TopicController.getInstance().sendMessage(dialogId, message)){
@@ -1061,6 +1209,9 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
         if (this.stack.getPreviewMode()) {
             return;
         }
+        if (this.isFenced()) {
+            return;
+        }
 
         DialogImpl dialog = null;
 
@@ -1076,15 +1227,7 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
 
             if (tcUnidentified.getOriginatingTransactionId() != null) {
                 long otid = Utils.decodeTransactionId(tcUnidentified.getOriginatingTransactionId());
-                dialog = this.dialogs.get(otid);
-                if(dialog == null && dialogReplicator != null){
-                    dialog = dialogReplicator.replicate(otid,msg.getCalledPartyAddress(),msg.getCallingPartyAddress());
-                    if(dialog != null){
-                        this.dialogs.put(otid, dialog);
-                    }
-                }else if(dialogReplicator != null){
-                    dialogReplicator.refreshDialog(dialog);
-                }
+                dialog = this.lookupOrAdopt(otid, msg.getCalledPartyAddress(), msg.getCallingPartyAddress());
             }
         } catch (Exception e) {
             e.printStackTrace();

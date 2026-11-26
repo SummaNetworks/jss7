@@ -106,6 +106,11 @@ public class CAPDialogCircuitSwitchedCallImpl extends CAPDialogImpl implements C
     }
 
     @Override
+    protected String snapshotServiceName() {
+        return org.mobicents.protocols.ss7.cap.CAPDialogSnapshot.SERVICE_CIRCUIT_SWITCHED_CALL;
+    }
+
+    @Override
     public Long addInitialDPRequest(int serviceKey, CalledPartyNumberCap calledPartyNumber,
             CallingPartyNumberCap callingPartyNumber, CallingPartysCategoryInap callingPartysCategory,
             CGEncountered CGEncountered, IPSSPCapabilities IPSSPCapabilities, LocationNumberCap locationNumber,

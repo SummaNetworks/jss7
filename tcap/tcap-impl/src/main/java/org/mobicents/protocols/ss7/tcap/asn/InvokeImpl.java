@@ -431,6 +431,13 @@ public class InvokeImpl implements Invoke {
 
                 // op failed, we must delete it from dialog and notify!
                 timerFuture = null;
+                if (provider.isFenced()) {
+                    // The survivor owns this dialogue: do not time out (and notify) while fenced, just re-arm.
+                    if (state == OperationState.Sent) {
+                        startTimer();
+                    }
+                    return;
+                }
                 setState(OperationState.Idle);
                 // TC-L-CANCEL
                 ((DialogImpl) invoke.dialog).operationTimedOut(invoke);

@@ -200,6 +200,23 @@ public abstract class CAPDialogImpl implements CAPDialog {
         return state;
     }
 
+    /**
+     * Name of the service this dialogue belongs to, as stored in a {@link CAPDialogSnapshot}; null if the service
+     * does not support restoring.
+     */
+    protected String snapshotServiceName() {
+        return null;
+    }
+
+    /**
+     * Plain image of the CAP layer of this dialogue, see {@link CAPDialogSnapshot}. The TCAP layer is snapshotted
+     * separately by the TCAP dialogue ({@code DialogImpl.snapshot()}).
+     */
+    public synchronized CAPDialogSnapshot snapshot() {
+        return new CAPDialogSnapshot(getLocalDialogId(), appCntx == null ? null : appCntx.getOID(), state,
+                delayedAreaState == null ? null : delayedAreaState.name(), snapshotServiceName());
+    }
+
     protected synchronized void setState(CAPDialogState newState) {
         if (this.state == CAPDialogState.Expunged) {
             return;
