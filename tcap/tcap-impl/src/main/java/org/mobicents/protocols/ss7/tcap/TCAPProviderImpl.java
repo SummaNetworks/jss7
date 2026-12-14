@@ -29,6 +29,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -91,6 +94,24 @@ import org.mobicents.protocols.ss7.tcap.tc.dialog.events.TCUniIndicationImpl;
 import org.mobicents.protocols.ss7.tcap.tc.dialog.events.TCUserAbortIndicationImpl;
 
 /**
+ * Timer options (JVM system properties, read once in {@link #start()}; with all of them unset the behavior is the
+ * classic one: dialog idle timers and invoke timers on one shared {@code ScheduledThreadPoolExecutor(4)}). The two
+ * switches are independent, so four combinations are valid:
+ * <ul>
+ * <li>{@code tcap.timer.shards=N} (integer N &gt;= 1; unset, {@code 0} or invalid = off, invalid logs a warning): dialog
+ * idle timers and invoke timers run on N single-thread timer queues with remove-on-cancel (threads
+ * {@code Tcap-Timer-<i>}), each dialog and each invoke picking one at random, so cancelled timers do not pile up and the
+ * timers do not share one lock. Trade-off: N timer threads instead of 4, and a slow {@code onDialogTimeout} listener
+ * stalls 1/N of the timers.</li>
+ * <li>{@code tcap.idle.sweeper=true} (unset or anything else = off): a structured dialog arms no idle timer; each TCAP
+ * message only records the time of the last activity, and one thread ({@code Tcap-Idle-Sweeper}) scans the dialogs every
+ * {@code tcap.idle.sweeper.tick.ms} milliseconds (positive integer, default 1000, invalid logs a warning and uses the
+ * default) and hands the dialogs idle for the dialog idle timeout over to the timer executor, which runs the usual
+ * timeout flow. The timeout is reported no earlier than the idle timeout after the last activity and at most about one
+ * tick later. The invoke timers are not affected by this switch.</li>
+ * </ul>
+ * Invalid values never prevent the provider from starting. Rollback: remove the properties and restart.
+ *
  * @author amit bhayani
  * @author baranowb
  * @author sergey vetyutnev
@@ -130,6 +151,21 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
 
     private DialogReplicator dialogReplicator;
     private DropListener dropListener;
+
+    static final String PROP_TIMER_SHARDS = "tcap.timer.shards";
+    static final String PROP_IDLE_SWEEPER = "tcap.idle.sweeper";
+    static final String PROP_IDLE_SWEEPER_TICK_MS = "tcap.idle.sweeper.tick.ms";
+    static final long DEFAULT_SWEEPER_TICK_MS = 1000;
+
+    // timer options, set in start(); shards == null means the shared pool
+    private transient ScheduledThreadPoolExecutor[] shards;
+    private transient boolean sweeperMode;
+    private transient long sweeperTickMs = DEFAULT_SWEEPER_TICK_MS;
+    private transient ScheduledThreadPoolExecutor sweeperScheduler;
+    // scan statistics, written by the sweeper thread only
+    private volatile long sweepScans;
+    private volatile long sweepNanosTotal;
+    private volatile long sweepNanosMax;
 
     /**
      * TODO: Colocar en su sitio (modulo api junto a TCAPProvider ?)
@@ -365,7 +401,7 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
         //}
         //}
 
-        DialogImpl di = new DialogImpl(localAddress, remoteAddress, id, structured, this._EXECUTOR, this, seqControl, this.stack.getPreviewMode());
+        DialogImpl di = new DialogImpl(localAddress, remoteAddress, id, structured, this.timerExecutor(), this, seqControl, this.stack.getPreviewMode());
         if (structured) {
             this.dialogs.put(id, di);
         }
@@ -570,7 +606,7 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
     // //////////////////////////////////////////
     public Future createOperationTimer(Runnable operationTimerTask, long invokeTimeout) {
 
-        return this._EXECUTOR.schedule(operationTimerTask, invokeTimeout, TimeUnit.MILLISECONDS);
+        return this.timerExecutor().schedule(operationTimerTask, invokeTimeout, TimeUnit.MILLISECONDS);
     }
 
     public void operationTimedOut(InvokeImpl tcInvokeRequestImpl) {
@@ -590,22 +626,208 @@ public class TCAPProviderImpl implements TCAPProvider, SccpListener, TopicListen
 
         TopicController.getInstance().registerListener(this, ssn);
 
-        this._EXECUTOR = Executors.newScheduledThreadPool(4
-                //, new DefaultThreadFactory("Tcap-ThPool")
-        );
+        int shardCount = readShards();
+        this.sweeperMode = Boolean.parseBoolean(readProperty(PROP_IDLE_SWEEPER));
+        this.sweeperTickMs = readSweeperTick();
+
+        if (shardCount > 0) {
+            ScheduledThreadPoolExecutor[] s = new ScheduledThreadPoolExecutor[shardCount];
+            for (int i = 0; i < shardCount; i++) {
+                s[i] = newSingleThreadTimer("Tcap-Timer-" + i);
+                s[i].setRemoveOnCancelPolicy(true);
+                s[i].prestartAllCoreThreads();
+            }
+            this.shards = s;
+            this._EXECUTOR = s[0];
+            logger.info("TCAP timers run on " + shardCount + " single-thread queues (" + PROP_TIMER_SHARDS + ")");
+        } else {
+            this.shards = null;
+            this._EXECUTOR = Executors.newScheduledThreadPool(4
+                    //, new DefaultThreadFactory("Tcap-ThPool")
+            );
+        }
+
+        if (this.sweeperMode) {
+            this.sweepScans = 0;
+            this.sweepNanosTotal = 0;
+            this.sweepNanosMax = 0;
+            ScheduledThreadPoolExecutor sch = newSingleThreadTimer("Tcap-Idle-Sweeper");
+            sch.scheduleWithFixedDelay(new SweeperTask(), this.sweeperTickMs, this.sweeperTickMs, TimeUnit.MILLISECONDS);
+            this.sweeperScheduler = sch;
+            logger.info("TCAP dialog idle timeouts are detected by a sweeper every " + this.sweeperTickMs + " ms ("
+                    + PROP_IDLE_SWEEPER + ")");
+        }
 
         this.sccpProvider.registerSccpListener(ssn, this);
         logger.info("Registered SCCP listener with address " + ssn);
     }
 
     void stop() {
+        ScheduledThreadPoolExecutor sch = this.sweeperScheduler;
+        if (sch != null) {
+            this.sweeperScheduler = null;
+            sch.shutdownNow();
+        }
         this._EXECUTOR.shutdown();
+        ScheduledThreadPoolExecutor[] s = this.shards;
+        if (s != null) {
+            for (ScheduledThreadPoolExecutor e : s) {
+                e.shutdown();
+            }
+        }
         this.sccpProvider.deregisterSccpListener(ssn);
 
         this.dialogs.clear();
         this.dialogPreviewList.clear();
 
         TopicController.getInstance().unregisterListener(ssn);
+    }
+
+    /**
+     * The executor for a new dialog idle timer or invoke timer: a random shard when {@code tcap.timer.shards} is on,
+     * the shared pool otherwise.
+     */
+    ScheduledExecutorService timerExecutor() {
+        ScheduledThreadPoolExecutor[] s = this.shards;
+        if (s == null) {
+            return this._EXECUTOR;
+        }
+        return s[ThreadLocalRandom.current().nextInt(s.length)];
+    }
+
+    /** The executor a dialog arms its timers on: any shard in shard mode (whatever was passed in), else {@code given}. */
+    ScheduledExecutorService dialogExecutor(ScheduledExecutorService given) {
+        return this.shards == null ? given : this.timerExecutor();
+    }
+
+    boolean isSweeperMode() {
+        return this.sweeperMode;
+    }
+
+    long getSweeperTickMs() {
+        return this.sweeperTickMs;
+    }
+
+    /** Number of timer shards, 0 when the shared pool is used. */
+    int getTimerShards() {
+        ScheduledThreadPoolExecutor[] s = this.shards;
+        return s == null ? 0 : s.length;
+    }
+
+    /** Pending tasks in the timer queue(s). */
+    int getTimerQueueSize() {
+        ScheduledThreadPoolExecutor[] s = this.shards;
+        if (s == null) {
+            return this._EXECUTOR instanceof ScheduledThreadPoolExecutor ? ((ScheduledThreadPoolExecutor) this._EXECUTOR)
+                    .getQueue().size() : 0;
+        }
+        int n = 0;
+        for (ScheduledThreadPoolExecutor e : s) {
+            n += e.getQueue().size();
+        }
+        return n;
+    }
+
+    long getSweepScans() {
+        return this.sweepScans;
+    }
+
+    long getSweepNanosTotal() {
+        return this.sweepNanosTotal;
+    }
+
+    long getSweepNanosMax() {
+        return this.sweepNanosMax;
+    }
+
+    private static String readProperty(String name) {
+        try {
+            return System.getProperty(name);
+        } catch (SecurityException e) {
+            return null;
+        }
+    }
+
+    private static int readShards() {
+        String v = readProperty(PROP_TIMER_SHARDS);
+        if (v == null) {
+            return 0;
+        }
+        try {
+            int n = Integer.parseInt(v.trim());
+            if (n >= 0) {
+                return n;
+            }
+        } catch (NumberFormatException e) {
+            // warning below
+        }
+        logger.warn("Invalid value '" + v + "' for " + PROP_TIMER_SHARDS + ", using the shared timer pool");
+        return 0;
+    }
+
+    private static long readSweeperTick() {
+        String v = readProperty(PROP_IDLE_SWEEPER_TICK_MS);
+        if (v == null) {
+            return DEFAULT_SWEEPER_TICK_MS;
+        }
+        try {
+            long n = Long.parseLong(v.trim());
+            if (n > 0) {
+                return n;
+            }
+        } catch (NumberFormatException e) {
+            // warning below
+        }
+        logger.warn("Invalid value '" + v + "' for " + PROP_IDLE_SWEEPER_TICK_MS + ", using " + DEFAULT_SWEEPER_TICK_MS);
+        return DEFAULT_SWEEPER_TICK_MS;
+    }
+
+    /**
+     * A single daemon thread queue that drops its pending delayed and periodic tasks on shutdown (a plain
+     * ScheduledThreadPoolExecutor keeps running them).
+     */
+    private static ScheduledThreadPoolExecutor newSingleThreadTimer(final String threadName) {
+        ScheduledThreadPoolExecutor e = new ScheduledThreadPoolExecutor(1, new ThreadFactory() {
+            public Thread newThread(Runnable r) {
+                Thread t = new Thread(r, threadName);
+                t.setDaemon(true);
+                return t;
+            }
+        });
+        e.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
+        e.setContinueExistingPeriodicTasksAfterShutdownPolicy(false);
+        return e;
+    }
+
+    /**
+     * One pass over the dialogs per tick: the idle ones are handed over for the timeout flow. Must never throw, an
+     * exception would silently cancel the periodic task.
+     */
+    private final class SweeperTask implements Runnable {
+        public void run() {
+            try {
+                long start = System.nanoTime();
+                for (DialogImpl d : dialogs.values()) {
+                    try {
+                        d.sweep(start);
+                    } catch (Throwable t) {
+                        logger.error("Error while sweeping dialog " + d.getLocalDialogId(), t);
+                    }
+                }
+                long took = System.nanoTime() - start;
+                sweepScans++;
+                sweepNanosTotal += took;
+                if (took > sweepNanosMax) {
+                    sweepNanosMax = took;
+                }
+                if (logger.isDebugEnabled()) {
+                    logger.debug("Idle sweep of " + dialogs.size() + " dialogs took " + took / 1000 + " us (avg "
+                            + sweepNanosTotal / sweepScans / 1000 + " us, max " + sweepNanosMax / 1000 + " us)");
+                }
+            } catch (Throwable t) {
+                logger.error("Error in the dialog idle sweeper", t);
+            }
+        }
     }
 
     protected void sendProviderAbort(PAbortCauseType pAbortCause, byte[] remoteTransactionId, SccpAddress remoteAddress,

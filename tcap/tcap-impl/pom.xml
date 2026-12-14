@@ -10,6 +10,11 @@
 	<artifactId>tcap-impl</artifactId>
 
 	<name>Restcomm jSS7 :: TCAP :: Impl :: ${project.artifactId}</name>
+	<properties>
+		<!-- Tests tagged with these TestNG groups are skipped by default. Run the load tests with: mvn test -Dgroups=load -->
+		<tcap.test.excludedGroups>load</tcap.test.excludedGroups>
+	</properties>
+
 	<dependencies>
 		<dependency>
 			<groupId>concurrent</groupId>
@@ -73,6 +78,7 @@
 				</version>
 
 				<configuration>
+					<excludedGroups>${tcap.test.excludedGroups}</excludedGroups>
 					<suiteXmlFiles>
 						<!-- -->
 						<suiteXmlFile>testng-methods.xml</suiteXmlFile>
@@ -85,6 +91,18 @@
 	</build>
 
 	<profiles>
+		<profile>
+			<id>load-tests</id>
+			<activation>
+				<property>
+					<name>groups</name>
+					<value>load</value>
+				</property>
+			</activation>
+			<properties>
+				<tcap.test.excludedGroups></tcap.test.excludedGroups>
+			</properties>
+		</profile>
 		<profile>
 			<id>test</id>
 			<activation>

@@ -27,8 +27,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
+import java.util.concurrent.atomic.AtomicLongFieldUpdater;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.logging.log4j.Level;
@@ -121,6 +124,20 @@ public class DialogImpl implements Dialog {
 
     // lock... ech
     protected ReentrantLock dialogLock = new ReentrantLock();
+
+    // sweeper mode (tcap.idle.sweeper): no idle timer is armed, a message only records the time of the last activity and
+    // the provider's sweeper thread looks for the idle dialogs. Kept next to dialogLock on purpose.
+    private static final int SWEEP_STOPPED = 0;
+    private static final int SWEEP_ARMED = 1;
+    private static final int SWEEP_HANDOFF = 2;
+    private static final AtomicLongFieldUpdater<DialogImpl> LAST_ACTIVITY = AtomicLongFieldUpdater.newUpdater(
+            DialogImpl.class, "lastActivityNanos");
+    private static final AtomicIntegerFieldUpdater<DialogImpl> SWEEP_STATE = AtomicIntegerFieldUpdater.newUpdater(
+            DialogImpl.class, "sweepState");
+    private volatile long lastActivityNanos;
+    private volatile int sweepState = SWEEP_STOPPED;
+    private boolean sweeperMode;
+    private long idleTaskNanos;
 
     // values for timer timeouts
     private long removeTaskTimeout = _REMOVE_TIMEOUT;
@@ -217,7 +234,7 @@ public class DialogImpl implements Dialog {
             this.localTransactionIdObject = origTransactionId;
             this.localTransactionId = origTransactionId;
         }
-        this.executor = executor;
+        this.executor = provider.dialogExecutor(executor);
         this.provider = provider;
         this.structured = structured;
 
@@ -226,6 +243,8 @@ public class DialogImpl implements Dialog {
 
         TCAPStack stack = this.provider.getStack();
         this.idleTaskTimeout = stack.getDialogIdleTimeout();
+        this.idleTaskNanos = TimeUnit.MILLISECONDS.toNanos(this.idleTaskTimeout);
+        this.sweeperMode = structured && !previewMode && provider.isSweeperMode();
 
         startDialogTime = System.currentTimeMillis();
 
@@ -250,7 +269,7 @@ public class DialogImpl implements Dialog {
         this.remoteAddress = remoteAddress;
         this.localTransactionIdObject = pdd.getDialogId();
         this.localTransactionId = pdd.getDialogId();
-        this.executor = executor;
+        this.executor = provider.dialogExecutor(executor);
         this.provider = provider;
         this.structured = true;
 
@@ -2090,6 +2109,12 @@ public class DialogImpl implements Dialog {
         if (this.previewMode)
             return;
 
+        if (this.sweeperMode) {
+            LAST_ACTIVITY.lazySet(this, System.nanoTime());
+            this.sweepState = SWEEP_ARMED;
+            return;
+        }
+
         try {
             this.dialogLock.lock();
             if (this.idleTimerFuture != null) {
@@ -2109,6 +2134,11 @@ public class DialogImpl implements Dialog {
         if (!this.structured)
             return;
 
+        if (this.sweeperMode) {
+            this.sweepState = SWEEP_STOPPED;
+            return;
+        }
+
         try {
             this.dialogLock.lock();
             if (this.idleTimerFuture != null) {
@@ -2121,9 +2151,83 @@ public class DialogImpl implements Dialog {
         }
     }
 
+    /**
+     * Called for every TCAP message, always with dialogLock held. In sweeper mode this is a lazy write of the time and,
+     * only when needed, a volatile write of the state: no lock and no timer.
+     */
     private void restartIdleTimer() {
+        if (this.sweeperMode) {
+            LAST_ACTIVITY.lazySet(this, System.nanoTime());
+            if (this.sweepState != SWEEP_ARMED) {
+                this.sweepState = SWEEP_ARMED;
+            }
+            return;
+        }
         stopIdleTimer();
         startIdleTimer();
+    }
+
+    /**
+     * The idle timeout flow, shared by both modes. Must be called with dialogLock held.
+     */
+    private void onIdleTimeout() {
+        this.idleTimerActionTaken = false;
+        this.idleTimerInvoked = true;
+        provider.timeout(this);
+        // send abort
+        if (this.idleTimerActionTaken) {
+            startIdleTimer();
+        } else {
+            this.release();
+        }
+    }
+
+    /**
+     * Sweeper thread: if this dialog is armed and idle, claims it and hands it over to the provider's timer executor.
+     * Never takes dialogLock.
+     */
+    void sweep(long now) {
+        if (this.sweepState != SWEEP_ARMED) {
+            return;
+        }
+        if (now - this.lastActivityNanos < this.idleTaskNanos) {
+            return;
+        }
+        if (!SWEEP_STATE.compareAndSet(this, SWEEP_ARMED, SWEEP_HANDOFF)) {
+            return;
+        }
+        try {
+            this.provider.timerExecutor().execute(new SweepTimeoutTask());
+        } catch (RejectedExecutionException e) {
+            // the provider is stopping
+            SWEEP_STATE.compareAndSet(this, SWEEP_HANDOFF, SWEEP_ARMED);
+        }
+    }
+
+    private class SweepTimeoutTask implements Runnable {
+
+        public void run() {
+            dialogLock.lock();
+            try {
+                if (sweepState != SWEEP_HANDOFF) {
+                    // stopped, released or restarted by a message since the scan
+                    return;
+                }
+                if (System.nanoTime() - lastActivityNanos < idleTaskNanos) {
+                    // activity raced the scan
+                    sweepState = SWEEP_ARMED;
+                    return;
+                }
+                onIdleTimeout();
+            } finally {
+                idleTimerInvoked = false;
+                if (sweepState == SWEEP_HANDOFF) {
+                    // the flow did not decide (an Error): try again at the next tick
+                    sweepState = SWEEP_ARMED;
+                }
+                dialogLock.unlock();
+            }
+        }
     }
 
     private class IdleTimerTask implements Runnable {
@@ -2134,15 +2238,7 @@ public class DialogImpl implements Dialog {
                 dialogLock.lock();
                 d.idleTimerFuture = null;
 
-                d.idleTimerActionTaken = false;
-                d.idleTimerInvoked = true;
-                provider.timeout(d);
-                // send abort
-                if (d.idleTimerActionTaken) {
-                    startIdleTimer();
-                } else {
-                    d.release();
-                }
+                d.onIdleTimeout();
 
             } finally {
                 if(d != null)
