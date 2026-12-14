@@ -397,7 +397,7 @@ public class SccpRoutingControl {
     }
 
     private void translationFunction(SccpAddressedMessageImpl msg) throws Exception {
-
+        logger.debug("translationFunction() Init...");
         // checking for hop counter
         if (!msg.reduceHopCounter()) {
             if (logger.isEnabled(Level.WARN)) {
@@ -412,6 +412,8 @@ public class SccpRoutingControl {
         SccpAddress callingPartyAddress = msg.getCallingPartyAddress();
 
         if(logger.isDebugEnabled()) {
+            logger.debug("translationFunction(): SCCP IncomingOpc --> " + msg.getIncomingOpc());
+            logger.debug("translationFunction(): SCCP IncomingDpc --> " + msg.getIncomingDpc());
             logger.debug("translationFunction(): Initial CallingPartyAddress --> " + callingPartyAddress);
             logger.debug("translationFunction(): Initial CalledPartyAddress --> " + calledPartyAddress);
         }
@@ -476,6 +478,7 @@ public class SccpRoutingControl {
             translationAddress = translationAddressSec;
         } else {
             //Both are avaiable, use ruleType
+            logger.trace("translationFunction(): {} ruleType", rule.getRuleType());
             switch (rule.getRuleType()) {
                 case SOLITARY:
                 case DOMINANT:
@@ -507,10 +510,12 @@ public class SccpRoutingControl {
                     //Used origin PC.
                     SccpAddress org =  msg.getCalledPartyAddress();
                     if(org.getIncomingOpc() > 0) {
+                        logger.trace("translationFunction(): case ORIGINATED, using calledPartyAddress.incomingOpc = {} as DPC", org.getIncomingOpc());
                         SccpAddress sccpAddress = new SccpAddressImpl(org.getAddressIndicator().getRoutingIndicator(),
                                 org.getGlobalTitle(), org.getIncomingOpc(), org.getSubsystemNumber());
                         msg.setCalledPartyAddress(sccpAddress);
                     }else{
+                        logger.trace("translationFunction(): case ORIGINATED, but not previous incomingOpc present. Using LOADSHARED");
                         //Used load shared.
                         if (msg.getSccpCreatesSls()) {
                             if (this.sccpStackImpl.newSelector())
@@ -550,6 +555,7 @@ public class SccpRoutingControl {
             logger.debug(String.format("translationFunction(): Matching rule found: [%s]\nCalledPartyAddress after translation = %s", rule, msg.getCalledPartyAddress()));
         }
 
+        //Store for the ORIGINATED ruleType
         msg.getCallingPartyAddress().setIncomingOpc(msg.getIncomingOpc());
 
         // routing procedures then continue's
@@ -612,6 +618,8 @@ public class SccpRoutingControl {
 
     private void route(SccpAddressedMessageImpl msg) throws Exception {
         logger.debug("##### route() Init...");
+        logger.debug("route(): SCCP IncomingOpc --> " + msg.getIncomingOpc());
+        logger.debug("route(): SCCP IncomingDpc --> " + msg.getIncomingDpc());
         SccpAddress calledPartyAddress = msg.getCalledPartyAddress();
 
         int dpc = calledPartyAddress.getSignalingPointCode();
@@ -620,10 +628,10 @@ public class SccpRoutingControl {
 
         if (calledPartyAddress.getAddressIndicator().isPCPresent()) {
             // DPC present
-            logger.debug("route() DPC Present");
+            logger.debug("route() CalledPartyAddress.AddressIndicator with flag PC Present");
             if (this.sccpStackImpl.router.spcIsLocal(dpc)) {
                 // This message is for local routing
-                logger.debug("route() DPC ["+dpc+"] Local -> Local routing");
+                logger.debug("route() (calledPartyAddress) DPC ["+dpc+"] Local -> Local routing");
                 if (ssn > 0) {
                     // if a non-zero SSN is present but not the GT (case 2 a) of
                     // 2.2.2), then the message is passed based on the message
@@ -821,13 +829,16 @@ public class SccpRoutingControl {
     }
 
     protected void sendMessageToMtp(SccpAddressedMessageImpl msg) throws Exception {
+        logger.debug("sendMessageToMtp(): Init...");
         if(logger.isDebugEnabled()) {
+            logger.debug("sendMessageToMtp(): SCCP IncomingOpc --> " + msg.getIncomingOpc());
+            logger.debug("sendMessageToMtp(): SCCP IncomingDpc --> " + msg.getIncomingDpc());
             logger.debug("sendMessageToMtp(): message has configured outgoingPointCode " + msg.getOutgoingDpc());
             logger.debug("sendMessageToMtp(): message has configured incomingPointCode " + msg.getIncomingDpc());
         }
         msg.setOutgoingDpc(msg.getCalledPartyAddress().getSignalingPointCode());
         if(logger.isDebugEnabled()) {
-            logger.debug("sendMessageToMtp(): message has changed outgoingPointCode " + msg.getOutgoingDpc());
+            logger.debug("sendMessageToMtp(): message.outgoingDpc override with calledPartyAddress.signalingPointCode" + msg.getOutgoingDpc());
         }
 
         // if (msg.getSccpCreatesSls()) {
