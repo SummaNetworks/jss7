@@ -1,0 +1,819 @@
+# JMH version: 1.35
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+11-LTS
+# VM invoker: /usr/lib/jvm/bellsoft-liberica-vm-core-openjdk21-23.1.10/bin/java
+# VM options: -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:-UnlockExperimentalVMOptions
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write
+# Parameters: (userDataSize = 100)
+
+# Run progress: 0.00% complete, ETA 00:01:30
+# Fork: 1 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: log4j:WARN No appenders could be found for logger (io.netty.util.internal.logging.InternalLoggerFactory).
+log4j:WARN Please initialize the log4j system properly.
+6637.654 ±(99.9%) 1069.940 ns/op
+# Warmup Iteration   2: 2242.886 ±(99.9%) 303.864 ns/op
+# Warmup Iteration   3: 362.332 ±(99.9%) 69.605 ns/op
+# Warmup Iteration   4: 252.201 ±(99.9%) 26.200 ns/op
+# Warmup Iteration   5: 188.380 ±(99.9%) 63.758 ns/op
+Iteration   1: 185.100 ±(99.9%) 60.929 ns/op
+                 ·gc.alloc.rate:                   9021.330 MB/sec
+                 ·gc.alloc.rate.norm:              320.810 B/op
+                 ·gc.churn.G1_Eden_Space:          8705.844 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     309.591 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.443 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.016 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         13.000 ms
+
+Iteration   2: 201.511 ±(99.9%) 58.989 ns/op
+                 ·gc.alloc.rate:                   8296.772 MB/sec
+                 ·gc.alloc.rate.norm:              321.406 B/op
+                 ·gc.churn.G1_Eden_Space:          8709.210 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     337.384 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.284 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.011 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         14.000 ms
+
+Iteration   3: 189.080 ±(99.9%) 41.206 ns/op
+                 ·gc.alloc.rate:                   8696.551 MB/sec
+                 ·gc.alloc.rate.norm:              320.079 B/op
+                 ·gc.churn.G1_Eden_Space:          8709.086 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     320.540 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.012 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: ≈ 10⁻³ B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   4: 191.867 ±(99.9%) 64.212 ns/op
+                 ·gc.alloc.rate:                   8766.898 MB/sec
+                 ·gc.alloc.rate.norm:              321.645 B/op
+                 ·gc.churn.G1_Eden_Space:          8706.861 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     319.442 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.970 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.036 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         14.000 ms
+
+Iteration   5: 192.608 ±(99.9%) 46.461 ns/op
+                 ·gc.alloc.rate:                   8557.366 MB/sec
+                 ·gc.alloc.rate.norm:              320.095 B/op
+                 ·gc.churn.G1_Eden_Space:          8246.045 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     308.450 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.058 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.002 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         13.000 ms
+
+Iteration   6: 188.393 ±(99.9%) 57.687 ns/op
+                 ·gc.alloc.rate:                   8836.752 MB/sec
+                 ·gc.alloc.rate.norm:              320.096 B/op
+                 ·gc.churn.G1_Eden_Space:          9168.180 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     332.101 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.018 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        20.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   7: 184.982 ±(99.9%) 48.301 ns/op
+                 ·gc.alloc.rate:                   8941.902 MB/sec
+                 ·gc.alloc.rate.norm:              320.451 B/op
+                 ·gc.churn.G1_Eden_Space:          8711.361 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     312.189 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.356 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.013 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         15.000 ms
+
+Iteration   8: 211.024 ±(99.9%) 68.108 ns/op
+                 ·gc.alloc.rate:                   7888.027 MB/sec
+                 ·gc.alloc.rate.norm:              320.084 B/op
+                 ·gc.churn.G1_Eden_Space:          8254.962 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     334.973 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.015 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   9: 188.966 ±(99.9%) 54.050 ns/op
+                 ·gc.alloc.rate:                   8772.835 MB/sec
+                 ·gc.alloc.rate.norm:              320.016 B/op
+                 ·gc.churn.G1_Eden_Space:          8711.013 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     317.761 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.017 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         13.000 ms
+
+Iteration  10: 179.780 ±(99.9%) 49.397 ns/op
+                 ·gc.alloc.rate:                   9248.099 MB/sec
+                 ·gc.alloc.rate.norm:              320.018 B/op
+                 ·gc.churn.G1_Eden_Space:          9164.762 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     317.134 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.015 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        20.000 counts
+                 ·gc.time:                         11.000 ms
+
+
+# Run progress: 16.67% complete, ETA 00:01:56
+# Fork: 2 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: log4j:WARN No appenders could be found for logger (io.netty.util.internal.logging.InternalLoggerFactory).
+log4j:WARN Please initialize the log4j system properly.
+6221.882 ±(99.9%) 268.063 ns/op
+# Warmup Iteration   2: 782.657 ±(99.9%) 79.837 ns/op
+# Warmup Iteration   3: 289.805 ±(99.9%) 37.391 ns/op
+# Warmup Iteration   4: 228.881 ±(99.9%) 60.959 ns/op
+# Warmup Iteration   5: 220.503 ±(99.9%) 93.730 ns/op
+Iteration   1: 230.128 ±(99.9%) 81.078 ns/op
+                 ·gc.alloc.rate:                   7304.892 MB/sec
+                 ·gc.alloc.rate.norm:              320.422 B/op
+                 ·gc.churn.G1_Eden_Space:          7435.050 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     326.131 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.193 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.008 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   2: 237.291 ±(99.9%) 67.571 ns/op
+                 ·gc.alloc.rate:                   7020.056 MB/sec
+                 ·gc.alloc.rate.norm:              321.575 B/op
+                 ·gc.churn.G1_Eden_Space:          7029.086 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     321.989 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.231 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.011 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         12.000 ms
+
+Iteration   3: 231.509 ±(99.9%) 112.123 ns/op
+                 ·gc.alloc.rate:                   7505.635 MB/sec
+                 ·gc.alloc.rate.norm:              320.135 B/op
+                 ·gc.churn.G1_Eden_Space:          7432.879 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     317.032 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.017 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   4: 235.168 ±(99.9%) 75.723 ns/op
+                 ·gc.alloc.rate:                   7121.076 MB/sec
+                 ·gc.alloc.rate.norm:              320.911 B/op
+                 ·gc.churn.G1_Eden_Space:          7432.683 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     334.954 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.533 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.024 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   5: 231.028 ±(99.9%) 72.164 ns/op
+                 ·gc.alloc.rate:                   7193.170 MB/sec
+                 ·gc.alloc.rate.norm:              320.120 B/op
+                 ·gc.churn.G1_Eden_Space:          7022.583 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     312.528 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.031 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   6: 223.890 ±(99.9%) 77.750 ns/op
+                 ·gc.alloc.rate:                   7506.486 MB/sec
+                 ·gc.alloc.rate.norm:              320.289 B/op
+                 ·gc.churn.G1_Eden_Space:          7437.262 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     317.335 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.143 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.006 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         9.000 ms
+
+Iteration   7: 227.979 ±(99.9%) 66.045 ns/op
+                 ·gc.alloc.rate:                   7287.799 MB/sec
+                 ·gc.alloc.rate.norm:              320.113 B/op
+                 ·gc.churn.G1_Eden_Space:          7433.979 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     326.534 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.009 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: ≈ 10⁻³ B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   8: 217.662 ±(99.9%) 76.798 ns/op
+                 ·gc.alloc.rate:                   7723.513 MB/sec
+                 ·gc.alloc.rate.norm:              320.078 B/op
+                 ·gc.churn.G1_Eden_Space:          7847.095 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     325.199 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.015 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   9: 226.416 ±(99.9%) 45.188 ns/op
+                 ·gc.alloc.rate:                   7261.901 MB/sec
+                 ·gc.alloc.rate.norm:              320.018 B/op
+                 ·gc.churn.G1_Eden_Space:          7020.723 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     309.390 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.012 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         9.000 ms
+
+Iteration  10: 220.710 ±(99.9%) 55.824 ns/op
+                 ·gc.alloc.rate:                   7479.837 MB/sec
+                 ·gc.alloc.rate.norm:              320.055 B/op
+                 ·gc.churn.G1_Eden_Space:          7846.365 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     335.738 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.016 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         12.000 ms
+
+
+# Run progress: 33.33% complete, ETA 00:01:32
+# Fork: 3 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: log4j:WARN No appenders could be found for logger (io.netty.util.internal.logging.InternalLoggerFactory).
+log4j:WARN Please initialize the log4j system properly.
+5294.409 ±(99.9%) 278.781 ns/op
+# Warmup Iteration   2: 572.579 ±(99.9%) 107.344 ns/op
+# Warmup Iteration   3: 286.462 ±(99.9%) 110.272 ns/op
+# Warmup Iteration   4: 229.911 ±(99.9%) 142.796 ns/op
+# Warmup Iteration   5: 221.885 ±(99.9%) 139.484 ns/op
+Iteration   1: 231.449 ±(99.9%) 122.038 ns/op
+                 ·gc.alloc.rate:                   7564.246 MB/sec
+                 ·gc.alloc.rate.norm:              321.902 B/op
+                 ·gc.churn.G1_Eden_Space:          7577.156 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     322.451 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.213 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.009 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         12.000 ms
+
+Iteration   2: 225.334 ±(99.9%) 108.035 ns/op
+                 ·gc.alloc.rate:                   7705.596 MB/sec
+                 ·gc.alloc.rate.norm:              320.073 B/op
+                 ·gc.churn.G1_Eden_Space:          8010.492 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     332.738 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.187 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.008 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         12.000 ms
+
+Iteration   3: 226.366 ±(99.9%) 126.322 ns/op
+                 ·gc.alloc.rate:                   7765.575 MB/sec
+                 ·gc.alloc.rate.norm:              320.363 B/op
+                 ·gc.churn.G1_Eden_Space:          7566.179 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     312.137 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.012 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: ≈ 10⁻³ B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   4: 228.479 ±(99.9%) 137.363 ns/op
+                 ·gc.alloc.rate:                   7669.474 MB/sec
+                 ·gc.alloc.rate.norm:              320.520 B/op
+                 ·gc.churn.G1_Eden_Space:          8010.866 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     334.788 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.423 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.018 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         12.000 ms
+
+Iteration   5: 246.821 ±(99.9%) 149.223 ns/op
+                 ·gc.alloc.rate:                   7037.461 MB/sec
+                 ·gc.alloc.rate.norm:              320.348 B/op
+                 ·gc.churn.G1_Eden_Space:          6674.788 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     303.839 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.021 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        15.000 counts
+                 ·gc.time:                         9.000 ms
+
+Iteration   6: 237.864 ±(99.9%) 153.476 ns/op
+                 ·gc.alloc.rate:                   7450.021 MB/sec
+                 ·gc.alloc.rate.norm:              320.096 B/op
+                 ·gc.churn.G1_Eden_Space:          7565.770 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     325.069 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.027 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   7: 225.632 ±(99.9%) 138.914 ns/op
+                 ·gc.alloc.rate:                   7863.735 MB/sec
+                 ·gc.alloc.rate.norm:              320.069 B/op
+                 ·gc.churn.G1_Eden_Space:          8010.877 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     326.058 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.010 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: ≈ 10⁻³ B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   8: 242.597 ±(99.9%) 134.934 ns/op
+                 ·gc.alloc.rate:                   7181.688 MB/sec
+                 ·gc.alloc.rate.norm:              320.052 B/op
+                 ·gc.churn.G1_Eden_Space:          7121.047 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     317.349 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.022 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        16.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   9: 236.336 ±(99.9%) 168.219 ns/op
+                 ·gc.alloc.rate:                   7557.435 MB/sec
+                 ·gc.alloc.rate.norm:              320.044 B/op
+                 ·gc.churn.G1_Eden_Space:          7578.340 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     320.930 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.013 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.001 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration  10: 216.882 ±(99.9%) 137.941 ns/op
+                 ·gc.alloc.rate:                   8305.573 MB/sec
+                 ·gc.alloc.rate.norm:              320.036 B/op
+                 ·gc.churn.G1_Eden_Space:          8464.051 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     326.143 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.010 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: ≈ 10⁻³ B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         10.000 ms
+
+
+
+Result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write":
+  217.095 ±(99.9%) 13.495 ns/op [Average]
+  (min, avg, max) = (179.780, 217.095, 246.821), stdev = 20.199
+  CI (99.9%): [203.600, 230.590] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.alloc.rate":
+  7884.390 ±(99.9%) 451.949 MB/sec [Average]
+  (min, avg, max) = (7020.056, 7884.390, 9248.099), stdev = 676.456
+  CI (99.9%): [7432.441, 8336.339] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.alloc.rate.norm":
+  320.397 ±(99.9%) 0.365 B/op [Average]
+  (min, avg, max) = (320.016, 320.397, 321.902), stdev = 0.546
+  CI (99.9%): [320.033, 320.762] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.churn.G1_Eden_Space":
+  7920.153 ±(99.9%) 458.409 MB/sec [Average]
+  (min, avg, max) = (6674.788, 7920.153, 9168.180), stdev = 686.126
+  CI (99.9%): [7461.744, 8378.563] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.churn.G1_Eden_Space.norm":
+  321.930 ±(99.9%) 6.157 B/op [Average]
+  (min, avg, max) = (303.839, 321.930, 337.384), stdev = 9.215
+  CI (99.9%): [315.773, 328.086] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.churn.G1_Survivor_Space":
+  0.144 ±(99.9%) 0.146 MB/sec [Average]
+  (min, avg, max) = (0.009, 0.144, 0.970), stdev = 0.218
+  CI (99.9%): [≈ 0, 0.290] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.churn.G1_Survivor_Space.norm":
+  0.006 ±(99.9%) 0.006 B/op [Average]
+  (min, avg, max) = (≈ 10⁻³, 0.006, 0.036), stdev = 0.008
+  CI (99.9%): [≈ 10⁻⁴, 0.011] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.count":
+  541.000 ±(99.9%) 0.001 counts [Sum]
+  (min, avg, max) = (15.000, 18.033, 20.000), stdev = 1.129
+  CI (99.9%): [541.000, 541.000] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.time":
+  339.000 ±(99.9%) 0.001 ms [Sum]
+  (min, avg, max) = (9.000, 11.300, 15.000), stdev = 1.512
+  CI (99.9%): [339.000, 339.000] (assumes normal distribution)
+
+
+# JMH version: 1.35
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+11-LTS
+# VM invoker: /usr/lib/jvm/bellsoft-liberica-vm-core-openjdk21-23.1.10/bin/java
+# VM options: -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:-UnlockExperimentalVMOptions
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write
+# Parameters: (userDataSize = 950)
+
+# Run progress: 50.00% complete, ETA 00:01:09
+# Fork: 1 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: log4j:WARN No appenders could be found for logger (io.netty.util.internal.logging.InternalLoggerFactory).
+log4j:WARN Please initialize the log4j system properly.
+4346.166 ±(99.9%) 160.907 ns/op
+# Warmup Iteration   2: 1316.392 ±(99.9%) 65.560 ns/op
+# Warmup Iteration   3: 1159.692 ±(99.9%) 145.528 ns/op
+# Warmup Iteration   4: 1081.036 ±(99.9%) 283.490 ns/op
+# Warmup Iteration   5: 1092.798 ±(99.9%) 208.614 ns/op
+Iteration   1: 1081.120 ±(99.9%) 241.963 ns/op
+                 ·gc.alloc.rate:                   9672.279 MB/sec
+                 ·gc.alloc.rate.norm:              2032.009 B/op
+                 ·gc.churn.G1_Eden_Space:          9971.216 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2094.811 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.188 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.040 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         12.000 ms
+
+Iteration   2: 1077.570 ±(99.9%) 337.260 ns/op
+                 ·gc.alloc.rate:                   9793.208 MB/sec
+                 ·gc.alloc.rate.norm:              2028.002 B/op
+                 ·gc.churn.G1_Eden_Space:          9449.578 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     1956.842 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.029 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.006 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   3: 1098.215 ±(99.9%) 195.805 ns/op
+                 ·gc.alloc.rate:                   9450.780 MB/sec
+                 ·gc.alloc.rate.norm:              2026.740 B/op
+                 ·gc.churn.G1_Eden_Space:          9450.105 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2026.595 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.152 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.033 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   4: 1062.778 ±(99.9%) 129.838 ns/op
+                 ·gc.alloc.rate:                   9717.156 MB/sec
+                 ·gc.alloc.rate.norm:              2024.081 B/op
+                 ·gc.churn.G1_Eden_Space:          9978.087 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2078.433 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.027 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.006 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   5: 1085.536 ±(99.9%) 331.322 ns/op
+                 ·gc.alloc.rate:                   9696.832 MB/sec
+                 ·gc.alloc.rate.norm:              2024.816 B/op
+                 ·gc.churn.G1_Eden_Space:          9969.387 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2081.729 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.110 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.023 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   6: 1081.375 ±(99.9%) 379.060 ns/op
+                 ·gc.alloc.rate:                   9805.269 MB/sec
+                 ·gc.alloc.rate.norm:              2024.474 B/op
+                 ·gc.churn.G1_Eden_Space:          9450.709 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     1951.269 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.017 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.004 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         8.000 ms
+
+Iteration   7: 1078.213 ±(99.9%) 259.966 ns/op
+                 ·gc.alloc.rate:                   9681.509 MB/sec
+                 ·gc.alloc.rate.norm:              2024.712 B/op
+                 ·gc.churn.G1_Eden_Space:          9973.555 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2085.788 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.009 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.002 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   8: 1069.745 ±(99.9%) 284.017 ns/op
+                 ·gc.alloc.rate:                   9780.860 MB/sec
+                 ·gc.alloc.rate.norm:              2024.100 B/op
+                 ·gc.churn.G1_Eden_Space:          9445.570 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     1954.714 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.032 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.007 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         9.000 ms
+
+Iteration   9: 1065.496 ±(99.9%) 190.966 ns/op
+                 ·gc.alloc.rate:                   9740.923 MB/sec
+                 ·gc.alloc.rate.norm:              2024.203 B/op
+                 ·gc.churn.G1_Eden_Space:          9975.804 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2073.012 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.009 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.002 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration  10: 1075.590 ±(99.9%) 108.552 ns/op
+                 ·gc.alloc.rate:                   9588.779 MB/sec
+                 ·gc.alloc.rate.norm:              2024.060 B/op
+                 ·gc.churn.G1_Eden_Space:          9452.233 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     1995.237 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.018 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.004 B/op
+                 ·gc.count:                        18.000 counts
+                 ·gc.time:                         10.000 ms
+
+
+# Run progress: 66.67% complete, ETA 00:00:46
+# Fork: 2 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: log4j:WARN No appenders could be found for logger (io.netty.util.internal.logging.InternalLoggerFactory).
+log4j:WARN Please initialize the log4j system properly.
+5149.637 ±(99.9%) 222.063 ns/op
+# Warmup Iteration   2: 1487.632 ±(99.9%) 64.829 ns/op
+# Warmup Iteration   3: 1175.977 ±(99.9%) 155.010 ns/op
+# Warmup Iteration   4: 1087.378 ±(99.9%) 119.433 ns/op
+# Warmup Iteration   5: 1075.065 ±(99.9%) 232.316 ns/op
+Iteration   1: 1073.120 ±(99.9%) 152.752 ns/op
+                 ·gc.alloc.rate:                   9654.745 MB/sec
+                 ·gc.alloc.rate.norm:              2028.285 B/op
+                 ·gc.churn.G1_Eden_Space:          9472.334 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     1989.963 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.122 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.026 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         12.000 ms
+
+Iteration   2: 1059.477 ±(99.9%) 222.294 ns/op
+                 ·gc.alloc.rate:                   9816.384 MB/sec
+                 ·gc.alloc.rate.norm:              2024.791 B/op
+                 ·gc.churn.G1_Eden_Space:          9964.825 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2055.409 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.232 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.048 B/op
+                 ·gc.count:                        20.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   3: 1072.241 ±(99.9%) 172.557 ns/op
+                 ·gc.alloc.rate:                   9673.583 MB/sec
+                 ·gc.alloc.rate.norm:              2027.622 B/op
+                 ·gc.churn.G1_Eden_Space:          9964.461 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2088.591 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.308 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.065 B/op
+                 ·gc.count:                        20.000 counts
+                 ·gc.time:                         12.000 ms
+
+Iteration   4: 1062.595 ±(99.9%) 198.292 ns/op
+                 ·gc.alloc.rate:                   9771.680 MB/sec
+                 ·gc.alloc.rate.norm:              2024.136 B/op
+                 ·gc.churn.G1_Eden_Space:          9461.669 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     1959.920 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.022 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.004 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   5: 1100.967 ±(99.9%) 206.219 ns/op
+                 ·gc.alloc.rate:                   9430.826 MB/sec
+                 ·gc.alloc.rate.norm:              2025.414 B/op
+                 ·gc.churn.G1_Eden_Space:          9464.342 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2032.612 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.141 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.030 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   6: 1067.087 ±(99.9%) 261.018 ns/op
+                 ·gc.alloc.rate:                   9797.783 MB/sec
+                 ·gc.alloc.rate.norm:              2024.378 B/op
+                 ·gc.churn.G1_Eden_Space:          9962.952 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2058.505 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.016 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.003 B/op
+                 ·gc.count:                        20.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   7: 1066.333 ±(99.9%) 248.701 ns/op
+                 ·gc.alloc.rate:                   9776.361 MB/sec
+                 ·gc.alloc.rate.norm:              2024.388 B/op
+                 ·gc.churn.G1_Eden_Space:          9965.841 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2063.624 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.011 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.002 B/op
+                 ·gc.count:                        20.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   8: 1055.825 ±(99.9%) 134.518 ns/op
+                 ·gc.alloc.rate:                   9783.719 MB/sec
+                 ·gc.alloc.rate.norm:              2024.092 B/op
+                 ·gc.churn.G1_Eden_Space:          9474.057 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     1960.028 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.016 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.003 B/op
+                 ·gc.count:                        19.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   9: 1063.141 ±(99.9%) 204.984 ns/op
+                 ·gc.alloc.rate:                   9761.345 MB/sec
+                 ·gc.alloc.rate.norm:              2024.206 B/op
+                 ·gc.churn.G1_Eden_Space:          9964.297 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2066.292 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.011 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.002 B/op
+                 ·gc.count:                        20.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration  10: 1059.786 ±(99.9%) 236.061 ns/op
+                 ·gc.alloc.rate:                   9832.113 MB/sec
+                 ·gc.alloc.rate.norm:              2024.297 B/op
+                 ·gc.churn.G1_Eden_Space:          9966.140 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2051.891 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.017 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.004 B/op
+                 ·gc.count:                        20.000 counts
+                 ·gc.time:                         11.000 ms
+
+
+# Run progress: 83.33% complete, ETA 00:00:23
+# Fork: 3 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: log4j:WARN No appenders could be found for logger (io.netty.util.internal.logging.InternalLoggerFactory).
+log4j:WARN Please initialize the log4j system properly.
+10012.467 ±(99.9%) 766.644 ns/op
+# Warmup Iteration   2: 1232.395 ±(99.9%) 49.780 ns/op
+# Warmup Iteration   3: 1167.472 ±(99.9%) 109.014 ns/op
+# Warmup Iteration   4: 1103.950 ±(99.9%) 123.762 ns/op
+# Warmup Iteration   5: 1078.706 ±(99.9%) 282.109 ns/op
+Iteration   1: 1075.529 ±(99.9%) 190.696 ns/op
+                 ·gc.alloc.rate:                   9672.890 MB/sec
+                 ·gc.alloc.rate.norm:              2031.515 B/op
+                 ·gc.churn.G1_Eden_Space:          9754.039 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2048.558 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.168 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.035 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         11.000 ms
+
+Iteration   2: 1093.969 ±(99.9%) 189.853 ns/op
+                 ·gc.alloc.rate:                   9475.589 MB/sec
+                 ·gc.alloc.rate.norm:              2024.089 B/op
+                 ·gc.churn.G1_Eden_Space:          9738.202 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2080.186 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.188 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.040 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   3: 1067.505 ±(99.9%) 240.461 ns/op
+                 ·gc.alloc.rate:                   9763.416 MB/sec
+                 ·gc.alloc.rate.norm:              2026.018 B/op
+                 ·gc.churn.G1_Eden_Space:          9738.842 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2020.919 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.149 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.031 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   4: 1062.292 ±(99.9%) 209.225 ns/op
+                 ·gc.alloc.rate:                   9773.395 MB/sec
+                 ·gc.alloc.rate.norm:              2024.361 B/op
+                 ·gc.churn.G1_Eden_Space:          9747.679 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2019.034 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.023 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.005 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   5: 1065.098 ±(99.9%) 165.468 ns/op
+                 ·gc.alloc.rate:                   9732.090 MB/sec
+                 ·gc.alloc.rate.norm:              2026.556 B/op
+                 ·gc.churn.G1_Eden_Space:          9742.190 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2028.659 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.232 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.048 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   6: 1070.043 ±(99.9%) 194.953 ns/op
+                 ·gc.alloc.rate:                   9698.591 MB/sec
+                 ·gc.alloc.rate.norm:              2024.106 B/op
+                 ·gc.churn.G1_Eden_Space:          9745.098 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2033.812 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.012 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.003 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   7: 1064.970 ±(99.9%) 230.709 ns/op
+                 ·gc.alloc.rate:                   9781.347 MB/sec
+                 ·gc.alloc.rate.norm:              2025.789 B/op
+                 ·gc.churn.G1_Eden_Space:          9737.506 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2016.709 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.100 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.021 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration   8: 1055.337 ±(99.9%) 193.632 ns/op
+                 ·gc.alloc.rate:                   9835.214 MB/sec
+                 ·gc.alloc.rate.norm:              2024.506 B/op
+                 ·gc.churn.G1_Eden_Space:          9736.921 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2004.273 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.015 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.003 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         9.000 ms
+
+Iteration   9: 1082.149 ±(99.9%) 239.527 ns/op
+                 ·gc.alloc.rate:                   9620.638 MB/sec
+                 ·gc.alloc.rate.norm:              2024.056 B/op
+                 ·gc.churn.G1_Eden_Space:          9735.904 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2048.307 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.013 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.003 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         10.000 ms
+
+Iteration  10: 1070.982 ±(99.9%) 248.332 ns/op
+                 ·gc.alloc.rate:                   9732.209 MB/sec
+                 ·gc.alloc.rate.norm:              2024.129 B/op
+                 ·gc.churn.G1_Eden_Space:          9739.815 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     2025.711 B/op
+                 ·gc.churn.G1_Survivor_Space:      0.008 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 0.002 B/op
+                 ·gc.count:                        17.000 counts
+                 ·gc.time:                         9.000 ms
+
+
+
+Result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write":
+  1072.136 ±(99.9%) 7.826 ns/op [Average]
+  (min, avg, max) = (1055.337, 1072.136, 1100.967), stdev = 11.714
+  CI (99.9%): [1064.310, 1079.962] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.alloc.rate":
+  9710.384 ±(99.9%) 71.477 MB/sec [Average]
+  (min, avg, max) = (9430.826, 9710.384, 9835.214), stdev = 106.983
+  CI (99.9%): [9638.907, 9781.861] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.alloc.rate.norm":
+  2025.464 ±(99.9%) 1.415 B/op [Average]
+  (min, avg, max) = (2024.056, 2025.464, 2032.009), stdev = 2.118
+  CI (99.9%): [2024.049, 2026.879] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.churn.G1_Eden_Space":
+  9739.779 ±(99.9%) 141.115 MB/sec [Average]
+  (min, avg, max) = (9445.570, 9739.779, 9978.087), stdev = 211.214
+  CI (99.9%): [9598.664, 9880.893] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.churn.G1_Eden_Space.norm":
+  2031.714 ±(99.9%) 29.371 B/op [Average]
+  (min, avg, max) = (1951.269, 2031.714, 2094.811), stdev = 43.961
+  CI (99.9%): [2002.344, 2061.085] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.churn.G1_Survivor_Space":
+  0.080 ±(99.9%) 0.058 MB/sec [Average]
+  (min, avg, max) = (0.008, 0.080, 0.308), stdev = 0.087
+  CI (99.9%): [0.022, 0.138] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.churn.G1_Survivor_Space.norm":
+  0.017 ±(99.9%) 0.012 B/op [Average]
+  (min, avg, max) = (0.002, 0.017, 0.065), stdev = 0.018
+  CI (99.9%): [0.005, 0.029] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.count":
+  551.000 ±(99.9%) 0.001 counts [Sum]
+  (min, avg, max) = (17.000, 18.367, 20.000), stdev = 1.159
+  CI (99.9%): [551.000, 551.000] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.AspFactoryWriteBenchmark.write:·gc.time":
+  310.000 ±(99.9%) 0.001 ms [Sum]
+  (min, avg, max) = (8.000, 10.333, 12.000), stdev = 0.922
+  CI (99.9%): [310.000, 310.000] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:02:19
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark                                                        (userDataSize)  Mode  Cnt     Score     Error   Units
+AspFactoryWriteBenchmark.write                                              100  avgt   30   217.095 ±  13.495   ns/op
+AspFactoryWriteBenchmark.write:·gc.alloc.rate                               100  avgt   30  7884.390 ± 451.949  MB/sec
+AspFactoryWriteBenchmark.write:·gc.alloc.rate.norm                          100  avgt   30   320.397 ±   0.365    B/op
+AspFactoryWriteBenchmark.write:·gc.churn.G1_Eden_Space                      100  avgt   30  7920.153 ± 458.409  MB/sec
+AspFactoryWriteBenchmark.write:·gc.churn.G1_Eden_Space.norm                 100  avgt   30   321.930 ±   6.157    B/op
+AspFactoryWriteBenchmark.write:·gc.churn.G1_Survivor_Space                  100  avgt   30     0.144 ±   0.146  MB/sec
+AspFactoryWriteBenchmark.write:·gc.churn.G1_Survivor_Space.norm             100  avgt   30     0.006 ±   0.006    B/op
+AspFactoryWriteBenchmark.write:·gc.count                                    100  avgt   30   541.000            counts
+AspFactoryWriteBenchmark.write:·gc.time                                     100  avgt   30   339.000                ms
+AspFactoryWriteBenchmark.write                                              950  avgt   30  1072.136 ±   7.826   ns/op
+AspFactoryWriteBenchmark.write:·gc.alloc.rate                               950  avgt   30  9710.384 ±  71.477  MB/sec
+AspFactoryWriteBenchmark.write:·gc.alloc.rate.norm                          950  avgt   30  2025.464 ±   1.415    B/op
+AspFactoryWriteBenchmark.write:·gc.churn.G1_Eden_Space                      950  avgt   30  9739.779 ± 141.115  MB/sec
+AspFactoryWriteBenchmark.write:·gc.churn.G1_Eden_Space.norm                 950  avgt   30  2031.714 ±  29.371    B/op
+AspFactoryWriteBenchmark.write:·gc.churn.G1_Survivor_Space                  950  avgt   30     0.080 ±   0.058  MB/sec
+AspFactoryWriteBenchmark.write:·gc.churn.G1_Survivor_Space.norm             950  avgt   30     0.017 ±   0.012    B/op
+AspFactoryWriteBenchmark.write:·gc.count                                    950  avgt   30   551.000            counts
+AspFactoryWriteBenchmark.write:·gc.time                                     950  avgt   30   310.000                ms

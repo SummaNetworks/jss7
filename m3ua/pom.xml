@@ -52,6 +52,13 @@
 
 	<profiles>
 		<profile>
+			<!-- Opt-in JMH benchmarks (TXC-190). Not part of the default build. -->
+			<id>jmh</id>
+			<modules>
+				<module>benchmarks</module>
+			</modules>
+		</profile>
+		<profile>
 			<id>release</id>
 			<modules>
 				<module>release</module>

@@ -105,14 +105,14 @@ public class AspFactoryImpl implements AssociationListener, XMLSerializable, Asp
     //public static final int MAX_M3UA_PACKET_SIZE = 8192;
     public static final int MAX_M3UA_PACKET_SIZE = 1024; //Ojo, segun las implementaciones soportadas puede tener que ser mas grande.
 
-    private static ThreadLocal<ByteBuffer> txBufferThreaded = new ThreadLocal<ByteBuffer>(){
+    /**
+     * One direct transmit buffer per sending thread, allocated once (initialValue) and reused. It must not escape
+     * write(): write() clears it before encoding and copies the bytes to a byte[] before handing them to SCTP.
+     */
+    private static final ThreadLocal<ByteBuffer> txBufferThreaded = new ThreadLocal<ByteBuffer>() {
         @Override
-        public ByteBuffer get() {
-            ByteBuffer bb = ByteBuffer.allocateDirect(MAX_M3UA_PACKET_SIZE);
-            bb.clear();
-            bb.rewind();
-            bb.flip();
-            return bb;
+        protected ByteBuffer initialValue() {
+            return ByteBuffer.allocateDirect(MAX_M3UA_PACKET_SIZE);
         }
     };
 

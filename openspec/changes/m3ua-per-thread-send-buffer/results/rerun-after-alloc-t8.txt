@@ -1,0 +1,677 @@
+# JMH version: 1.35
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+11-LTS
+# VM invoker: /usr/lib/jvm/bellsoft-liberica-vm-core-openjdk21-23.1.10/bin/java
+# VM options: -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:-UnlockExperimentalVMOptions
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite
+# Parameters: (variant = legacy)
+
+# Run progress: 0.00% complete, ETA 00:01:30
+# Fork: 1 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: 10834.835 ±(99.9%) 996.411 ns/op
+# Warmup Iteration   2: 8083.290 ±(99.9%) 1019.764 ns/op
+# Warmup Iteration   3: 8778.629 ±(99.9%) 2354.186 ns/op
+# Warmup Iteration   4: 3948.327 ±(99.9%) 226.777 ns/op
+# Warmup Iteration   5: 3009.572 ±(99.9%) 73.994 ns/op
+Iteration   1: 11954.862 ±(99.9%) 940.272 ns/op
+                 ·gc.alloc.rate:               70.011 MB/sec
+                 ·gc.alloc.rate.norm:          137.986 B/op
+                 ·gc.churn.G1_Eden_Space:      364.597 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 718.596 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     1395.000 ms
+
+Iteration   2: 3913.056 ±(99.9%) 283.228 ns/op
+                 ·gc.alloc.rate:                   182.025 MB/sec
+                 ·gc.alloc.rate.norm:              139.977 B/op
+                 ·gc.churn.G1_Eden_Space:          143.817 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     110.595 B/op
+                 ·gc.churn.G1_Survivor_Space:      61.255 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 47.105 B/op
+                 ·gc.count:                        2.000 counts
+                 ·gc.time:                         407.000 ms
+
+Iteration   3: 5325.250 ±(99.9%) 214.533 ns/op
+                 ·gc.alloc.rate:               142.993 MB/sec
+                 ·gc.alloc.rate.norm:          137.561 B/op
+                 ·gc.churn.G1_Eden_Space:      177.787 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 171.033 B/op
+                 ·gc.count:                    2.000 counts
+                 ·gc.time:                     638.000 ms
+
+Iteration   4: 15786.897 ±(99.9%) 7088.838 ns/op
+                 ·gc.alloc.rate:                                  47.637 MB/sec
+                 ·gc.alloc.rate.norm:                             142.737 B/op
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods':      0.057 MB/sec
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods'.norm: 0.170 B/op
+                 ·gc.churn.CodeHeap_'profiled_nmethods':          0.129 MB/sec
+                 ·gc.churn.CodeHeap_'profiled_nmethods'.norm:     0.385 B/op
+                 ·gc.churn.G1_Eden_Space:                         49.419 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:                    148.077 B/op
+                 ·gc.churn.G1_Old_Gen:                            139.329 MB/sec
+                 ·gc.churn.G1_Old_Gen.norm:                       417.483 B/op
+                 ·gc.churn.G1_Survivor_Space:                     5.202 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm:                15.587 B/op
+                 ·gc.count:                                       8.000 counts
+                 ·gc.time:                                        3531.000 ms
+
+Iteration   5: 4650.421 ±(99.9%) 238.852 ns/op
+                 ·gc.alloc.rate:               163.790 MB/sec
+                 ·gc.alloc.rate.norm:          137.845 B/op
+                 ·gc.churn.G1_Eden_Space:      165.310 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 139.124 B/op
+                 ·gc.count:                    2.000 counts
+                 ·gc.time:                     649.000 ms
+
+Iteration   6: 3774.346 ±(99.9%) 235.365 ns/op
+                 ·gc.alloc.rate:               183.386 MB/sec
+                 ·gc.alloc.rate.norm:          136.015 B/op
+                 ·gc.churn.G1_Eden_Space:      125.234 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 92.884 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     402.000 ms
+
+Iteration   7: 5062.203 ±(99.9%) 538.653 ns/op
+                 ·gc.alloc.rate:               150.853 MB/sec
+                 ·gc.alloc.rate.norm:          136.026 B/op
+                 ·gc.churn.G1_Eden_Space:      200.211 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 180.532 B/op
+                 ·gc.count:                    2.000 counts
+                 ·gc.time:                     767.000 ms
+
+Iteration   8: 4309.819 ±(99.9%) 305.438 ns/op
+                 ·gc.alloc.rate:               163.833 MB/sec
+                 ·gc.alloc.rate.norm:          136.346 B/op
+                 ·gc.churn.G1_Eden_Space:      164.720 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 137.084 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     522.000 ms
+
+Iteration   9: 12247.358 ±(99.9%) 7480.247 ns/op
+                 ·gc.alloc.rate:                                  91.607 MB/sec
+                 ·gc.alloc.rate.norm:                             231.761 B/op
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods':      0.884 MB/sec
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods'.norm: 2.236 B/op
+                 ·gc.churn.CodeHeap_'profiled_nmethods':          0.431 MB/sec
+                 ·gc.churn.CodeHeap_'profiled_nmethods'.norm:     1.091 B/op
+                 ·gc.churn.G1_Eden_Space:                         76.759 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:                    194.195 B/op
+                 ·gc.churn.G1_Old_Gen:                            212.476 MB/sec
+                 ·gc.churn.G1_Old_Gen.norm:                       537.554 B/op
+                 ·gc.churn.G1_Survivor_Space:                     8.224 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm:                20.807 B/op
+                 ·gc.count:                                       8.000 counts
+                 ·gc.time:                                        3428.000 ms
+
+Iteration  10: 4611.006 ±(99.9%) 304.024 ns/op
+                 ·gc.alloc.rate:               168.349 MB/sec
+                 ·gc.alloc.rate.norm:          138.950 B/op
+                 ·gc.churn.G1_Eden_Space:      227.301 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 187.608 B/op
+                 ·gc.count:                    3.000 counts
+                 ·gc.time:                     662.000 ms
+
+
+# Run progress: 16.67% complete, ETA 00:02:38
+# Fork: 2 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: 8169.190 ±(99.9%) 400.563 ns/op
+# Warmup Iteration   2: 5750.809 ±(99.9%) 221.352 ns/op
+# Warmup Iteration   3: 6041.797 ±(99.9%) 292.986 ns/op
+# Warmup Iteration   4: 5084.477 ±(99.9%) 251.314 ns/op
+# Warmup Iteration   5: 3968.582 ±(99.9%) 84.246 ns/op
+Iteration   1: 6651.395 ±(99.9%) 172.384 ns/op
+                 ·gc.alloc.rate:               108.658 MB/sec
+                 ·gc.alloc.rate.norm:          136.974 B/op
+                 ·gc.churn.G1_Eden_Space:      192.146 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 242.218 B/op
+                 ·gc.count:                    2.000 counts
+                 ·gc.time:                     602.000 ms
+
+Iteration   2: 4123.359 ±(99.9%) 127.067 ns/op
+                 ·gc.alloc.rate:               167.778 MB/sec
+                 ·gc.alloc.rate.norm:          136.031 B/op
+                 ·gc.churn.G1_Eden_Space:      103.909 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 84.248 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     329.000 ms
+
+Iteration   3: 5645.211 ±(99.9%) 175.639 ns/op
+                 ·gc.alloc.rate:               122.521 MB/sec
+                 ·gc.alloc.rate.norm:          136.022 B/op
+                 ·gc.churn.G1_Eden_Space:      157.192 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 174.514 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     486.000 ms
+
+Iteration   4: 39010.639 ±(99.9%) 31585.123 ns/op
+                 ·gc.alloc.rate:                                  16.089 MB/sec
+                 ·gc.alloc.rate.norm:                             145.896 B/op
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods':      0.045 MB/sec
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods'.norm: 0.412 B/op
+                 ·gc.churn.CodeHeap_'profiled_nmethods':          0.110 MB/sec
+                 ·gc.churn.CodeHeap_'profiled_nmethods'.norm:     0.998 B/op
+                 ·gc.churn.Compressed_Class_Space:                ≈ 10⁻⁴ MB/sec
+                 ·gc.churn.Compressed_Class_Space.norm:           0.002 B/op
+                 ·gc.churn.G1_Eden_Space:                         24.492 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:                    222.092 B/op
+                 ·gc.churn.G1_Old_Gen:                            122.484 MB/sec
+                 ·gc.churn.G1_Old_Gen.norm:                       1110.660 B/op
+                 ·gc.churn.G1_Survivor_Space:                     7.348 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm:                66.628 B/op
+                 ·gc.churn.Metaspace:                             0.001 MB/sec
+                 ·gc.churn.Metaspace.norm:                        0.006 B/op
+                 ·gc.count:                                       8.000 counts
+                 ·gc.time:                                        4259.000 ms
+
+Iteration   5: 4534.856 ±(99.9%) 372.615 ns/op
+                 ·gc.alloc.rate:               163.470 MB/sec
+                 ·gc.alloc.rate.norm:          140.581 B/op
+                 ·gc.churn.G1_Eden_Space:      168.415 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 144.834 B/op
+                 ·gc.count:                    3.000 counts
+                 ·gc.time:                     560.000 ms
+
+Iteration   6: 3982.911 ±(99.9%) 146.954 ns/op
+                 ·gc.alloc.rate:               177.270 MB/sec
+                 ·gc.alloc.rate.norm:          138.828 B/op
+                 ·gc.churn.G1_Eden_Space:      133.226 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 104.335 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     430.000 ms
+
+Iteration   7: 3580.737 ±(99.9%) 181.416 ns/op
+                 ·gc.alloc.rate:               199.131 MB/sec
+                 ·gc.alloc.rate.norm:          140.164 B/op
+                 ·gc.churn.G1_Eden_Space:      125.208 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 88.131 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     391.000 ms
+
+Iteration   8: 6276.872 ±(99.9%) 471.955 ns/op
+                 ·gc.alloc.rate:               115.654 MB/sec
+                 ·gc.alloc.rate.norm:          136.039 B/op
+                 ·gc.churn.G1_Eden_Space:      226.407 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 266.313 B/op
+                 ·gc.count:                    2.000 counts
+                 ·gc.time:                     740.000 ms
+
+Iteration   9: 4214.096 ±(99.9%) 435.272 ns/op
+                 ·gc.alloc.rate:               196.283 MB/sec
+                 ·gc.alloc.rate.norm:          162.330 B/op
+                 ·gc.churn.G1_Eden_Space:      173.166 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 143.211 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     491.000 ms
+
+Iteration  10: 11220.594 ±(99.9%) 655.958 ns/op
+                 ·gc.alloc.rate:                                  80.364 MB/sec
+                 ·gc.alloc.rate.norm:                             140.201 B/op
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods':      0.806 MB/sec
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods'.norm: 1.406 B/op
+                 ·gc.churn.CodeHeap_'profiled_nmethods':          0.344 MB/sec
+                 ·gc.churn.CodeHeap_'profiled_nmethods'.norm:     0.601 B/op
+                 ·gc.churn.G1_Eden_Space:                         118.584 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:                    206.879 B/op
+                 ·gc.churn.G1_Old_Gen:                            343.125 MB/sec
+                 ·gc.churn.G1_Old_Gen.norm:                       598.606 B/op
+                 ·gc.churn.G1_Survivor_Space:                     11.354 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm:                19.808 B/op
+                 ·gc.count:                                       4.000 counts
+                 ·gc.time:                                        2036.000 ms
+
+
+# Run progress: 33.33% complete, ETA 00:02:01
+# Fork: 3 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: 7668.182 ±(99.9%) 185.744 ns/op
+# Warmup Iteration   2: 5767.147 ±(99.9%) 228.352 ns/op
+# Warmup Iteration   3: 6274.437 ±(99.9%) 331.343 ns/op
+# Warmup Iteration   4: 4950.445 ±(99.9%) 278.332 ns/op
+# Warmup Iteration   5: 4369.533 ±(99.9%) 266.112 ns/op
+Iteration   1: 6318.654 ±(99.9%) 207.167 ns/op
+                 ·gc.alloc.rate:               121.283 MB/sec
+                 ·gc.alloc.rate.norm:          142.288 B/op
+                 ·gc.churn.G1_Eden_Space:      183.366 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 215.124 B/op
+                 ·gc.count:                    2.000 counts
+                 ·gc.time:                     632.000 ms
+
+Iteration   2: 4250.633 ±(99.9%) 149.053 ns/op
+                 ·gc.alloc.rate:               163.366 MB/sec
+                 ·gc.alloc.rate.norm:          136.542 B/op
+                 ·gc.churn.G1_Eden_Space:      103.907 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 86.846 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     323.000 ms
+
+Iteration   3: 5886.049 ±(99.9%) 184.088 ns/op
+                 ·gc.alloc.rate:               117.940 MB/sec
+                 ·gc.alloc.rate.norm:          136.501 B/op
+                 ·gc.churn.G1_Eden_Space:      162.516 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 188.092 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     504.000 ms
+
+Iteration   4: 33568.684 ±(99.9%) 3461.704 ns/op
+                 ·gc.alloc.rate:                                  26.330 MB/sec
+                 ·gc.alloc.rate.norm:                             136.845 B/op
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods':      0.129 MB/sec
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods'.norm: 0.669 B/op
+                 ·gc.churn.CodeHeap_'profiled_nmethods':          0.183 MB/sec
+                 ·gc.churn.CodeHeap_'profiled_nmethods'.norm:     0.950 B/op
+                 ·gc.churn.Compressed_Class_Space:                ≈ 10⁻⁴ MB/sec
+                 ·gc.churn.Compressed_Class_Space.norm:           0.001 B/op
+                 ·gc.churn.G1_Eden_Space:                         34.985 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:                    181.829 B/op
+                 ·gc.churn.G1_Old_Gen:                            183.429 MB/sec
+                 ·gc.churn.G1_Old_Gen.norm:                       953.335 B/op
+                 ·gc.churn.G1_Survivor_Space:                     11.245 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm:                58.445 B/op
+                 ·gc.churn.Metaspace:                             0.001 MB/sec
+                 ·gc.churn.Metaspace.norm:                        0.003 B/op
+                 ·gc.count:                                       5.000 counts
+                 ·gc.time:                                        2538.000 ms
+
+Iteration   5: 4598.088 ±(99.9%) 377.080 ns/op
+                 ·gc.alloc.rate:                   157.853 MB/sec
+                 ·gc.alloc.rate.norm:              136.321 B/op
+                 ·gc.churn.G1_Eden_Space:          159.313 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:     137.582 B/op
+                 ·gc.churn.G1_Survivor_Space:      2.414 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm: 2.085 B/op
+                 ·gc.count:                        3.000 counts
+                 ·gc.time:                         594.000 ms
+
+Iteration   6: 3823.504 ±(99.9%) 363.226 ns/op
+                 ·gc.alloc.rate:               183.984 MB/sec
+                 ·gc.alloc.rate.norm:          138.053 B/op
+                 ·gc.churn.G1_Eden_Space:      135.908 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 101.979 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     422.000 ms
+
+Iteration   7: 3491.399 ±(99.9%) 235.355 ns/op
+                 ·gc.alloc.rate:               156.262 MB/sec
+                 ·gc.alloc.rate.norm:          136.311 B/op
+                 ·gc.churn.G1_Eden_Space:      196.946 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 171.801 B/op
+                 ·gc.count:                    2.000 counts
+                 ·gc.time:                     783.000 ms
+
+Iteration   8: 3520.980 ±(99.9%) 253.190 ns/op
+                 ·gc.alloc.rate:               257.353 MB/sec
+                 ·gc.alloc.rate.norm:          178.010 B/op
+                 ·gc.churn.G1_Eden_Space:      125.232 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 86.622 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     394.000 ms
+
+Iteration   9: 3918.459 ±(99.9%) 216.938 ns/op
+                 ·gc.alloc.rate:               181.118 MB/sec
+                 ·gc.alloc.rate.norm:          139.511 B/op
+                 ·gc.churn.G1_Eden_Space:      173.166 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm: 133.386 B/op
+                 ·gc.count:                    1.000 counts
+                 ·gc.time:                     338.000 ms
+
+Iteration  10: 392240.375 ±(99.9%) 133089.207 ns/op
+                 ·gc.alloc.rate:                                  2.497 MB/sec
+                 ·gc.alloc.rate.norm:                             148.168 B/op
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods':      0.016 MB/sec
+                 ·gc.churn.CodeHeap_'non-profiled_nmethods'.norm: 0.925 B/op
+                 ·gc.churn.CodeHeap_'profiled_nmethods':          0.040 MB/sec
+                 ·gc.churn.CodeHeap_'profiled_nmethods'.norm:     2.395 B/op
+                 ·gc.churn.G1_Eden_Space:                         104.016 MB/sec
+                 ·gc.churn.G1_Eden_Space.norm:                    6172.633 B/op
+                 ·gc.churn.G1_Old_Gen:                            448.560 MB/sec
+                 ·gc.churn.G1_Old_Gen.norm:                       26618.837 B/op
+                 ·gc.churn.G1_Survivor_Space:                     16.717 MB/sec
+                 ·gc.churn.G1_Survivor_Space.norm:                992.030 B/op
+                 ·gc.count:                                       2.000 counts
+                 ·gc.time:                                        1643.000 ms
+
+
+
+Result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite":
+  20749.757 ±(99.9%) 47204.505 ns/op [Average]
+  (min, avg, max) = (3491.399, 20749.757, 392240.375), stdev = 70653.485
+  CI (99.9%): [≈ 0, 67954.262] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.alloc.rate":
+  135.990 ±(99.9%) 39.693 MB/sec [Average]
+  (min, avg, max) = (2.497, 135.990, 257.353), stdev = 59.411
+  CI (99.9%): [96.297, 175.683] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.alloc.rate.norm":
+  143.894 ±(99.9%) 12.534 B/op [Average]
+  (min, avg, max) = (136.015, 143.894, 231.761), stdev = 18.761
+  CI (99.9%): [131.360, 156.428] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.CodeHeap_'non-profiled_nmethods'":
+  0.065 ±(99.9%) 0.143 MB/sec [Average]
+  (min, avg, max) = (≈ 0, 0.065, 0.884), stdev = 0.214
+  CI (99.9%): [≈ 0, 0.208] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.CodeHeap_'non-profiled_nmethods'.norm":
+  0.194 ±(99.9%) 0.336 B/op [Average]
+  (min, avg, max) = (≈ 0, 0.194, 2.236), stdev = 0.503
+  CI (99.9%): [≈ 0, 0.530] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.CodeHeap_'profiled_nmethods'":
+  0.041 ±(99.9%) 0.070 MB/sec [Average]
+  (min, avg, max) = (≈ 0, 0.041, 0.431), stdev = 0.105
+  CI (99.9%): [≈ 0, 0.111] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.CodeHeap_'profiled_nmethods'.norm":
+  0.214 ±(99.9%) 0.350 B/op [Average]
+  (min, avg, max) = (≈ 0, 0.214, 2.395), stdev = 0.524
+  CI (99.9%): [≈ 0, 0.564] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.Compressed_Class_Space":
+  ≈ 10⁻⁵ MB/sec
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.Compressed_Class_Space.norm":
+  ≈ 10⁻⁴ B/op
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Eden_Space":
+  149.909 ±(99.9%) 43.437 MB/sec [Average]
+  (min, avg, max) = (24.492, 149.909, 364.597), stdev = 65.015
+  CI (99.9%): [106.471, 193.346] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Eden_Space.norm":
+  374.413 ±(99.9%) 735.591 B/op [Average]
+  (min, avg, max) = (84.248, 374.413, 6172.633), stdev = 1100.998
+  CI (99.9%): [≈ 0, 1110.004] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Old_Gen":
+  48.313 ±(99.9%) 74.658 MB/sec [Average]
+  (min, avg, max) = (≈ 0, 48.313, 448.560), stdev = 111.745
+  CI (99.9%): [≈ 0, 122.972] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Old_Gen.norm":
+  1007.882 ±(99.9%) 3237.732 B/op [Average]
+  (min, avg, max) = (≈ 0, 1007.882, 26618.837), stdev = 4846.085
+  CI (99.9%): [≈ 0, 4245.614] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Survivor_Space":
+  4.125 ±(99.9%) 7.779 MB/sec [Average]
+  (min, avg, max) = (≈ 0, 4.125, 61.255), stdev = 11.643
+  CI (99.9%): [≈ 0, 11.904] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Survivor_Space.norm":
+  40.750 ±(99.9%) 120.634 B/op [Average]
+  (min, avg, max) = (≈ 0, 40.750, 992.030), stdev = 180.560
+  CI (99.9%): [≈ 0, 161.384] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.Metaspace":
+  ≈ 10⁻⁴ MB/sec
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.churn.Metaspace.norm":
+  ≈ 10⁻⁴ B/op
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.count":
+  73.000 ±(99.9%) 0.001 counts [Sum]
+  (min, avg, max) = (1.000, 2.433, 8.000), stdev = 2.128
+  CI (99.9%): [73.000, 73.000] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.time":
+  30896.000 ±(99.9%) 0.001 ms [Sum]
+  (min, avg, max) = (323.000, 1029.867, 4259.000), stdev = 1059.348
+  CI (99.9%): [30896.000, 30896.000] (assumes normal distribution)
+
+
+# JMH version: 1.35
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+11-LTS
+# VM invoker: /usr/lib/jvm/bellsoft-liberica-vm-core-openjdk21-23.1.10/bin/java
+# VM options: -XX:ThreadPriorityPolicy=1 -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCIProduct -XX:-UnlockExperimentalVMOptions
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite
+# Parameters: (variant = fixed)
+
+# Run progress: 50.00% complete, ETA 00:01:27
+# Fork: 1 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: 1443.344 ±(99.9%) 94.938 ns/op
+# Warmup Iteration   2: 13.291 ±(99.9%) 3.372 ns/op
+# Warmup Iteration   3: 11.725 ±(99.9%) 5.386 ns/op
+# Warmup Iteration   4: 10.566 ±(99.9%) 5.643 ns/op
+# Warmup Iteration   5: 10.326 ±(99.9%) 4.999 ns/op
+Iteration   1: 10.511 ±(99.9%) 5.752 ns/op
+                 ·gc.alloc.rate:      0.002 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   2: 10.286 ±(99.9%) 5.359 ns/op
+                 ·gc.alloc.rate:      0.326 MB/sec
+                 ·gc.alloc.rate.norm: 0.001 B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   3: 10.359 ±(99.9%) 5.640 ns/op
+                 ·gc.alloc.rate:      2.049 MB/sec
+                 ·gc.alloc.rate.norm: 0.004 B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   4: 10.460 ±(99.9%) 5.955 ns/op
+                 ·gc.alloc.rate:      1.026 MB/sec
+                 ·gc.alloc.rate.norm: 0.002 B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   5: 10.303 ±(99.9%) 5.849 ns/op
+                 ·gc.alloc.rate:      0.003 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   6: 10.261 ±(99.9%) 5.838 ns/op
+                 ·gc.alloc.rate:      0.003 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   7: 10.564 ±(99.9%) 5.553 ns/op
+                 ·gc.alloc.rate:      0.002 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   8: 10.346 ±(99.9%) 6.030 ns/op
+                 ·gc.alloc.rate:      0.003 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   9: 10.459 ±(99.9%) 6.110 ns/op
+                 ·gc.alloc.rate:      0.003 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration  10: 9.958 ±(99.9%) 4.317 ns/op
+                 ·gc.alloc.rate:      0.439 MB/sec
+                 ·gc.alloc.rate.norm: 0.001 B/op
+                 ·gc.count:           ≈ 0 counts
+
+
+# Run progress: 66.67% complete, ETA 00:00:54
+# Fork: 2 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: 1622.139 ±(99.9%) 51.350 ns/op
+# Warmup Iteration   2: 13.621 ±(99.9%) 2.814 ns/op
+# Warmup Iteration   3: 13.626 ±(99.9%) 4.738 ns/op
+# Warmup Iteration   4: 10.951 ±(99.9%) 6.418 ns/op
+# Warmup Iteration   5: 10.595 ±(99.9%) 6.185 ns/op
+Iteration   1: 10.696 ±(99.9%) 6.154 ns/op
+                 ·gc.alloc.rate:      0.183 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻³ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   2: 10.770 ±(99.9%) 6.362 ns/op
+                 ·gc.alloc.rate:      0.002 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   3: 10.732 ±(99.9%) 6.386 ns/op
+                 ·gc.alloc.rate:      0.360 MB/sec
+                 ·gc.alloc.rate.norm: 0.001 B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   4: 10.369 ±(99.9%) 5.310 ns/op
+                 ·gc.alloc.rate:      0.548 MB/sec
+                 ·gc.alloc.rate.norm: 0.001 B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   5: 10.631 ±(99.9%) 6.690 ns/op
+                 ·gc.alloc.rate:      0.199 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻³ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   6: 10.679 ±(99.9%) 5.910 ns/op
+                 ·gc.alloc.rate:      1.486 MB/sec
+                 ·gc.alloc.rate.norm: 0.003 B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   7: 10.350 ±(99.9%) 6.039 ns/op
+                 ·gc.alloc.rate:      0.258 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻³ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   8: 10.661 ±(99.9%) 6.491 ns/op
+                 ·gc.alloc.rate:      0.003 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   9: 10.645 ±(99.9%) 6.252 ns/op
+                 ·gc.alloc.rate:      0.801 MB/sec
+                 ·gc.alloc.rate.norm: 0.002 B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration  10: 10.462 ±(99.9%) 6.257 ns/op
+                 ·gc.alloc.rate:      0.002 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+
+# Run progress: 83.33% complete, ETA 00:00:26
+# Fork: 3 of 3
+OpenJDK 64-Bit Server VM warning: -XX:ThreadPriorityPolicy=1 may require system level permission, e.g., being the root user. If the necessary permission is not possessed, changes to priority will be silently ignored.
+# Warmup Iteration   1: 1959.178 ±(99.9%) 51.382 ns/op
+# Warmup Iteration   2: 13.285 ±(99.9%) 2.425 ns/op
+# Warmup Iteration   3: 14.147 ±(99.9%) 2.761 ns/op
+# Warmup Iteration   4: 10.814 ±(99.9%) 5.282 ns/op
+# Warmup Iteration   5: 10.800 ±(99.9%) 5.297 ns/op
+Iteration   1: 11.021 ±(99.9%) 5.018 ns/op
+                 ·gc.alloc.rate:      0.003 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   2: 11.050 ±(99.9%) 5.386 ns/op
+                 ·gc.alloc.rate:      0.003 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   3: 10.985 ±(99.9%) 5.370 ns/op
+                 ·gc.alloc.rate:      0.003 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   4: 11.128 ±(99.9%) 4.852 ns/op
+                 ·gc.alloc.rate:      0.449 MB/sec
+                 ·gc.alloc.rate.norm: 0.001 B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   5: 10.745 ±(99.9%) 4.975 ns/op
+                 ·gc.alloc.rate:      0.924 MB/sec
+                 ·gc.alloc.rate.norm: 0.002 B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   6: 10.793 ±(99.9%) 4.811 ns/op
+                 ·gc.alloc.rate:      0.003 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   7: 11.170 ±(99.9%) 4.931 ns/op
+                 ·gc.alloc.rate:      0.003 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   8: 10.777 ±(99.9%) 5.154 ns/op
+                 ·gc.alloc.rate:      0.370 MB/sec
+                 ·gc.alloc.rate.norm: 0.001 B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration   9: 11.130 ±(99.9%) 4.168 ns/op
+                 ·gc.alloc.rate:      0.003 MB/sec
+                 ·gc.alloc.rate.norm: ≈ 10⁻⁵ B/op
+                 ·gc.count:           ≈ 0 counts
+
+Iteration  10: 11.128 ±(99.9%) 5.560 ns/op
+                 ·gc.alloc.rate:      1.562 MB/sec
+                 ·gc.alloc.rate.norm: 0.003 B/op
+                 ·gc.count:           ≈ 0 counts
+
+
+
+Result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite":
+  10.648 ±(99.9%) 0.208 ns/op [Average]
+  (min, avg, max) = (9.958, 10.648, 11.170), stdev = 0.311
+  CI (99.9%): [10.440, 10.855] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.alloc.rate":
+  0.367 ±(99.9%) 0.363 MB/sec [Average]
+  (min, avg, max) = (0.002, 0.367, 2.049), stdev = 0.543
+  CI (99.9%): [0.004, 0.730] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.alloc.rate.norm":
+  0.001 ±(99.9%) 0.001 B/op [Average]
+  (min, avg, max) = (≈ 10⁻⁵, 0.001, 0.004), stdev = 0.001
+  CI (99.9%): [≈ 10⁻⁵, 0.001] (assumes normal distribution)
+
+Secondary result "org.mobicents.protocols.ss7.m3ua.impl.SendBufferAllocationBenchmark.getAndWrite:·gc.count":
+  ≈ 0 counts
+
+
+# Run complete. Total time: 00:02:35
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark                                                                                  (variant)  Mode  Cnt      Score       Error   Units
+SendBufferAllocationBenchmark.getAndWrite                                                     legacy  avgt   30  20749.757 ± 47204.505   ns/op
+SendBufferAllocationBenchmark.getAndWrite:·gc.alloc.rate                                      legacy  avgt   30    135.990 ±    39.693  MB/sec
+SendBufferAllocationBenchmark.getAndWrite:·gc.alloc.rate.norm                                 legacy  avgt   30    143.894 ±    12.534    B/op
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.CodeHeap_'non-profiled_nmethods'          legacy  avgt   30      0.065 ±     0.143  MB/sec
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.CodeHeap_'non-profiled_nmethods'.norm     legacy  avgt   30      0.194 ±     0.336    B/op
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.CodeHeap_'profiled_nmethods'              legacy  avgt   30      0.041 ±     0.070  MB/sec
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.CodeHeap_'profiled_nmethods'.norm         legacy  avgt   30      0.214 ±     0.350    B/op
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.Compressed_Class_Space                    legacy  avgt   30     ≈ 10⁻⁵              MB/sec
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.Compressed_Class_Space.norm               legacy  avgt   30     ≈ 10⁻⁴                B/op
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Eden_Space                             legacy  avgt   30    149.909 ±    43.437  MB/sec
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Eden_Space.norm                        legacy  avgt   30    374.413 ±   735.591    B/op
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Old_Gen                                legacy  avgt   30     48.313 ±    74.658  MB/sec
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Old_Gen.norm                           legacy  avgt   30   1007.882 ±  3237.732    B/op
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Survivor_Space                         legacy  avgt   30      4.125 ±     7.779  MB/sec
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.G1_Survivor_Space.norm                    legacy  avgt   30     40.750 ±   120.634    B/op
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.Metaspace                                 legacy  avgt   30     ≈ 10⁻⁴              MB/sec
+SendBufferAllocationBenchmark.getAndWrite:·gc.churn.Metaspace.norm                            legacy  avgt   30     ≈ 10⁻⁴                B/op
+SendBufferAllocationBenchmark.getAndWrite:·gc.count                                           legacy  avgt   30     73.000              counts
+SendBufferAllocationBenchmark.getAndWrite:·gc.time                                            legacy  avgt   30  30896.000                  ms
+SendBufferAllocationBenchmark.getAndWrite                                                      fixed  avgt   30     10.648 ±     0.208   ns/op
+SendBufferAllocationBenchmark.getAndWrite:·gc.alloc.rate                                       fixed  avgt   30      0.367 ±     0.363  MB/sec
+SendBufferAllocationBenchmark.getAndWrite:·gc.alloc.rate.norm                                  fixed  avgt   30      0.001 ±     0.001    B/op
+SendBufferAllocationBenchmark.getAndWrite:·gc.count                                            fixed  avgt   30        ≈ 0              counts
