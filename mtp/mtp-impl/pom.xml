@@ -10,6 +10,38 @@
 	<artifactId>mtp</artifactId>
 	<name>Restcomm jSS7 :: MTP :: Impl :: ${project.artifactId}</name>
 
+	<properties>
+		<!-- Tests tagged with these TestNG groups are skipped by default. Run the load tests with: mvn test -Dgroups=load -->
+		<mtp3.test.excludedGroups>load</mtp3.test.excludedGroups>
+	</properties>
+
+	<profiles>
+		<profile>
+			<id>load-tests</id>
+			<activation>
+				<property>
+					<name>groups</name>
+					<value>load</value>
+				</property>
+			</activation>
+			<properties>
+				<mtp3.test.excludedGroups></mtp3.test.excludedGroups>
+			</properties>
+		</profile>
+	</profiles>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<excludedGroups>${mtp3.test.excludedGroups}</excludedGroups>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
 
 	<dependencies>
 		<!-- lic dep -->

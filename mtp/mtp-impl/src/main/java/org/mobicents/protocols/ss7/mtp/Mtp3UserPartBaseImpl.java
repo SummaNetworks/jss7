@@ -23,6 +23,7 @@
 package org.mobicents.protocols.ss7.mtp;
 
 
+import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tags;
 import io.micrometer.core.instrument.binder.jvm.ExecutorServiceMetrics;
@@ -40,7 +41,9 @@ import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 // lic dep 1
 
@@ -58,6 +61,22 @@ public abstract class Mtp3UserPartBaseImpl implements Mtp3UserPart {
 
     //Type of Executors that can be configured by System properties.
     public static final String MTP_3_EXECUTOR_TYPE_PROPERTY_KEY = "mtp3.executor.type";
+
+    /**
+     * System property with the capacity of the delivery queue used by the {@code CACHED_LQ} executor.
+     * <p>
+     * Default: {@value #DEFAULT_EXECUTOR_QUEUE_SIZE}. A missing value, a non-numeric value or a value
+     * {@code <= 0} falls back to the default and logs a warning; it never prevents {@code start()}.
+     * <p>
+     * Sizing rule: {@code queueSize ~= messages_per_second x tolerable_queueing_latency}. A bigger queue only
+     * adds latency: the pool already grows up to the configured thread count before any message is queued.
+     * When the queue is full and all threads are busy, new messages are dropped (logged and counted in
+     * the {@value #REJECTED_MESSAGES_METRIC_NAME} metric).
+     */
+    public static final String MTP_3_EXECUTOR_QUEUE_SIZE_PROPERTY_KEY = "mtp3.executor.queue.size";
+    public static final int DEFAULT_EXECUTOR_QUEUE_SIZE = 1000;
+    public static final String REJECTED_MESSAGES_METRIC_NAME = "mtp3_delivery_rejected";
+    private static final long REJECTED_LOG_EVERY = 1000L;
     private static final String EXECUTOR_FORK_JOIN ="FORK_JOIN";
     private static final String EXECUTOR_FIXED ="FIXED";
     private static final String EXECUTOR_CACHED_LINKED_Q ="CACHED_LQ";
@@ -88,6 +107,12 @@ public abstract class Mtp3UserPartBaseImpl implements Mtp3UserPart {
     private boolean useLsbForLinksetSelection = true;
 
     private final String productName;
+
+    // messages dropped because the delivery queue was full and every delivery thread was busy
+    private final AtomicLong rejectedMessages = new AtomicLong();
+    // Micrometer counter, set by enableMetrics(); guarded by rejectedLock together with rejectedMessages updates
+    private final Object rejectedLock = new Object();
+    private Counter rejectedCounter;
 
     public Mtp3UserPartBaseImpl(String productName) {
         if(productName == null){
@@ -227,20 +252,80 @@ public abstract class Mtp3UserPartBaseImpl implements Mtp3UserPart {
 
     private void buildCachedLQExecutor() {
         logger.info("Using Cached executor with LinkedBlockingQueue");
-        //Cache thread pool with LinkedBlockingQueue, starting in the half of the configured thread-pool.
-        this.msgDeliveryExecutor = new ThreadPoolExecutor(
-                this.deliveryTransferMessageThreadCount / 2,
+        final int queueSize = parseQueueSize(System.getProperty(MTP_3_EXECUTOR_QUEUE_SIZE_PROPERTY_KEY));
+        // core == max: the pool grows up to the configured thread count BEFORE queueing (threads above core
+        // would only be created once the queue is full). Idle threads are released after the keep-alive.
+        final ThreadPoolExecutor executor = new ThreadPoolExecutor(
+                this.deliveryTransferMessageThreadCount,
                 this.deliveryTransferMessageThreadCount,
                 60L, TimeUnit.SECONDS,
-                new LinkedBlockingQueue<Runnable>(1000), //Set 2^20; Default value Integer.MAX_VALUE
+                new LinkedBlockingQueue<Runnable>(queueSize),
                 new ThreadFactory() {
                     private AtomicInteger idx = new AtomicInteger();
-
                     @Override
                     public Thread newThread(Runnable runnable) {
                         return new Thread(runnable, "Mtp3ChLBQExecutor-" + idx.getAndIncrement());
                     }
-                });
+                },
+                createRejectedExecutionHandler());
+        executor.allowCoreThreadTimeOut(true);
+        this.msgDeliveryExecutor = executor;
+    }
+
+    /**
+     * Parses the value of {@link #MTP_3_EXECUTOR_QUEUE_SIZE_PROPERTY_KEY}.
+     *
+     * @param rawValue the raw property value, may be null
+     * @return the configured capacity, or {@link #DEFAULT_EXECUTOR_QUEUE_SIZE} when the value is missing or
+     *         is not a positive integer (a warning is logged for the latter)
+     */
+    static int parseQueueSize(String rawValue) {
+        if (rawValue == null) {
+            return DEFAULT_EXECUTOR_QUEUE_SIZE;
+        }
+        try {
+            int value = Integer.parseInt(rawValue.trim());
+            if (value > 0) {
+                return value;
+            }
+        } catch (NumberFormatException e) {
+            // handled below
+        }
+        logger.warn(String.format("Invalid value [%s] for system property %s: a positive integer is required. Using default [%d]",
+                rawValue, MTP_3_EXECUTOR_QUEUE_SIZE_PROPERTY_KEY, DEFAULT_EXECUTOR_QUEUE_SIZE));
+        return DEFAULT_EXECUTOR_QUEUE_SIZE;
+    }
+
+    /**
+     * Handler used when the queue is full and every thread is busy: the message is dropped, counted and logged
+     * (first drop, then every {@value #REJECTED_LOG_EVERY}th). It never throws to the submitting thread.
+     */
+    RejectedExecutionHandler createRejectedExecutionHandler() {
+        return new RejectedExecutionHandler() {
+            @Override
+            public void rejectedExecution(Runnable runnable, ThreadPoolExecutor pool) {
+                long count;
+                synchronized (rejectedLock) { // cold path: only when messages are being dropped
+                    count = rejectedMessages.incrementAndGet();
+                    if (rejectedCounter != null) {
+                        rejectedCounter.increment();
+                    }
+                }
+                if (count == 1 || count % REJECTED_LOG_EVERY == 0) {
+                    logger.error("MTP3 delivery queue full (" + pool.getQueue().size()
+                            + " queued), message dropped. Dropped so far: " + count);
+                }
+            }
+        };
+    }
+
+    /** @return the number of messages dropped because of delivery saturation */
+    long getRejectedMessageCount() {
+        return rejectedMessages.get();
+    }
+
+    ExecutorService getMsgDeliveryExecutor() {
+        return msgDeliveryExecutor;
     }
 
     private void buildCachedSQExecutor() {
@@ -430,6 +515,12 @@ public abstract class Mtp3UserPartBaseImpl implements Mtp3UserPart {
 
     @Override
     public void enableMetrics(MeterRegistry registry) {
+        Counter counter = registry.counter(REJECTED_MESSAGES_METRIC_NAME);
+        synchronized (rejectedLock) {
+            // catch up with drops that happened before the registry was enabled
+            counter.increment(rejectedMessages.get());
+            rejectedCounter = counter;
+        }
         msgDeliveryExecutor = ExecutorServiceMetrics.monitor(registry, msgDeliveryExecutor, "map_msg_pool",
                  Tags.empty());
     }
