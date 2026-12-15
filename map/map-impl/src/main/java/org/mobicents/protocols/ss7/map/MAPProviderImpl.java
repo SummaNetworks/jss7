@@ -27,8 +27,8 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
-import javolution.util.FastList;
 import javolution.util.FastMap;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -139,7 +139,8 @@ public class MAPProviderImpl implements MAPProvider, TCListener {
     protected final transient Logger loger;
 
 
-    private transient Collection<MAPDialogListener> dialogListeners = new FastList<MAPDialogListener>().shared();
+    // Read on every dialog event, written only when a listener registers/unregisters: copy-on-write iterates without a lock.
+    private transient Collection<MAPDialogListener> dialogListeners = new CopyOnWriteArrayList<MAPDialogListener>();
 
 //    protected transient FastMap<Long, MAPDialogImpl> dialogs = new FastMap<Long, MAPDialogImpl>().shared();
     protected transient ConcurrentHashMap<Long, MAPDialogImpl> dialogs = new ConcurrentHashMap<Long, MAPDialogImpl>();
@@ -1728,9 +1729,6 @@ public class MAPProviderImpl implements MAPProvider, TCListener {
 
     private void deliverDialogAccept(MAPDialog mapDialog, MAPExtensionContainer extensionContainer) {
        for (MAPDialogListener listener : this.dialogListeners) {
-//        for (FastList.Node<MAPDialogListener> n = this.dialogListeners.head(), end = this.dialogListeners
-//                    .tail(); (n = n.getNext()) != end;) {
-          //  MAPDialogListener listener = n.getValue();
             listener.onDialogAccept(mapDialog, extensionContainer);
         }
     }

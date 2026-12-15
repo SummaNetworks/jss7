@@ -1,0 +1,15 @@
+      3 org.mobicents.protocols.ss7.map.service.mobility.imei.CheckImeiRequestTest
+      3 org.mobicents.protocols.ss7.map.primitives.MAPPrivateExtensionTest
+      2 org.mobicents.protocols.ss7.map.service.supplementary.RegisterSSRequestTest
+      2 org.mobicents.protocols.ss7.map.service.sms.SendRoutingInfoForSMResponseTest
+      2 org.mobicents.protocols.ss7.map.service.sms.IpSmGwGuidanceTest
+      2 org.mobicents.protocols.ss7.map.service.mobility.subscriberManagement.VlrCamelSubscriptionInfoTest
+      2 org.mobicents.protocols.ss7.map.service.mobility.subscriberManagement.InsertSubscriberDataRequestTest
+      2 org.mobicents.protocols.ss7.map.service.mobility.subscriberManagement.DPAnalysedInfoCriteriumTest
+      2 org.mobicents.protocols.ss7.map.service.mobility.subscriberManagement.DCSITest
+      2 org.mobicents.protocols.ss7.map.service.mobility.subscriberInformation.AnyTimeSubscriptionInterrogationResponseTest
+      2 org.mobicents.protocols.ss7.map.service.mobility.subscriberInformation.AnyTimeModificationResponseTest
+      2 org.mobicents.protocols.ss7.map.functional.MAPFunctionalTest
+      1 org.mobicents.protocols.ss7.map.service.mobility.subscriberInformation.AnyTimeModificationRequestTest
+      1 org.mobicents.protocols.ss7.map.errors.MAPErrorMessageTest
+      1 org.mobicents.protocols.ss7.map.datacoding.GSMCharsetTest
