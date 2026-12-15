@@ -56,6 +56,7 @@ import org.openjdk.jmh.infra.Blackhole;
  * {@link MAPProviderImpl#deliverDialogRelease(MAPDialog)} from N threads, like the MTP3 workers do in production.
  *
  * Opt-in: see the {@code benchmark} profile of map-impl/pom.xml.
+ * @author ajimenez, created on 14/12/26.
  */
 @State(Scope.Benchmark)
 @BenchmarkMode({ Mode.Throughput, Mode.AverageTime })

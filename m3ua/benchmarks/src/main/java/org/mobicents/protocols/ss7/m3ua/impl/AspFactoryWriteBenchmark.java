@@ -26,6 +26,8 @@ import org.openjdk.jmh.annotations.State;
  * nothing). Lives in the impl package because write() is protected. Thread count is chosen with -t.
  * State is per thread (own factory and own message): M3UA parameter objects keep mutable state while encoding
  * (ParameterImpl.length), so sharing one message across threads is a data race unrelated to the transmit buffer.
+ *
+ * @author ajimenez, created on 14/12/26.
  */
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)

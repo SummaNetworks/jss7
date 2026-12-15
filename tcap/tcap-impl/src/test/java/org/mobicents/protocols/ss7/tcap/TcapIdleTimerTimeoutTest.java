@@ -18,6 +18,8 @@ import org.testng.annotations.Test;
  * {@code tcap.idle.sweeper=true}, both) with the dialogs created through the provider, and with a short sweeper tick.
  * Group "load": skipped by the default build, run with {@code mvn -pl tcap/tcap-impl test -Dgroups=load
  * -Dtest=TcapIdleTimerTimeoutTest}.
+ *
+ * @author ajimenez, created on 14/12/26.
  */
 @Test(groups = "load")
 public class TcapIdleTimerTimeoutTest {

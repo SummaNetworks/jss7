@@ -48,6 +48,8 @@ import org.testng.annotations.Test;
  * {@code tcap.idle.sweeper.tick.ms}. They set JVM system properties while the provider starts, so they must not run in
  * parallel with other stack tests: group "load" (skipped by the default build), run with
  * {@code mvn -pl tcap/tcap-impl -am test -Dgroups=load -Dtest=TcapTimerOptionsTest}.
+ *
+ * @author ajimenez, created on 14/12/26.
  */
 @Test(groups = "load")
 public class TcapTimerOptionsTest {

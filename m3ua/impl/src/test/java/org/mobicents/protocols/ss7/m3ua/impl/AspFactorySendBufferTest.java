@@ -25,6 +25,8 @@ import org.testng.annotations.Test;
 /**
  * TXC-190: the per-thread transmit buffer used by AspFactoryImpl.write() must not leak bytes between messages and must
  * not be shared between threads.
+ *
+ * @author ajimenez, created on 14/12/26.
  */
 public class AspFactorySendBufferTest {
 

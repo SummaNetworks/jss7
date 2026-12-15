@@ -15,6 +15,8 @@ import org.openjdk.jmh.infra.Blackhole;
 /**
  * Isolated comparison of the legacy txBufferThreaded (get() override, allocates a direct buffer per call) and the
  * fixed one (initialValue() override). Thread count is chosen on the command line with -t (1, 8, 32).
+ *
+ * @author ajimenez, created on 14/12/26.
  */
 @State(Scope.Benchmark)
 @BenchmarkMode(Mode.AverageTime)

@@ -51,6 +51,8 @@ import org.testng.annotations.Test;
  * One summary line per variant is printed, prefixed {@code TCAP-IDLE-BENCH}. It reports and only asserts that the run
  * completed; numbers depend on the hardware. Run the same command against another build (e.g. with the lazy idle timer)
  * to compare.
+ *
+ * @author ajimenez, created on 14/12/26.
  */
 @Test(groups = "load")
 public class TcapIdleTimerLoadTest {

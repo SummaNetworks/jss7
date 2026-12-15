@@ -24,6 +24,8 @@ import org.mobicents.protocols.ss7.tcap.api.tc.dialog.Dialog;
  * {@code restartIdleTimer} on them. The timer options ({@code tcap.timer.shards}, {@code tcap.idle.sweeper},
  * {@code tcap.idle.sweeper.tick.ms}) are set around {@code start()} only and restored afterwards. No production code is
  * touched.
+ *
+ * @author ajimenez, created on 14/12/26.
  */
 class TcapIdleTimerFixture {
 
